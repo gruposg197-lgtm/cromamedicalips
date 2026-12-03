@@ -1,3 +1,15 @@
+/**
+ * @file Íconos SVG en línea (trazo). Cada `Icon*` acepta `size`, `color` y, en su mayoría, `strokeWidth`.
+ */
+
+/**
+ * Contenedor `<svg>` base compartido por los íconos.
+ * @param {Object} props
+ * @param {number} [props.size=20] - Ancho y alto en px.
+ * @param {React.ReactNode} props.children - Trazos del ícono.
+ * @param {string} [props.viewBox='0 0 24 24']
+ * @returns {JSX.Element}
+ */
 function Svg({ size = 20, children, viewBox = '0 0 24 24', ...rest }) {
   return (
     <svg width={size} height={size} viewBox={viewBox} fill="none" aria-hidden="true" {...rest}>

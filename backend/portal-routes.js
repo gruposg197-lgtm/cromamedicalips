@@ -1,7 +1,16 @@
+/**
+ * @file Rutas del Portal (`/api/portal/*`) en el backend de prueba local; equivalente en
+ * Express de backend-php/portal/index.php.
+ */
 import { db } from './db.js'
 import { hashPassword, verifyPassword, signToken, requireAuth } from './auth.js'
 import { listLatestDocuments, getDocumentPreview } from './docs-provider.js'
 
+/**
+ * Registra en la app de Express todas las rutas del Portal (login, me, admin, documentos).
+ * @param {import('express').Express} app Aplicación Express.
+ * @returns {void}
+ */
 export function registerPortalRoutes(app) {
   app.post('/api/portal/login', (req, res) => {
     const { username, password } = req.body || {}
@@ -12,12 +21,42 @@ export function registerPortalRoutes(app) {
     if (!user || !verifyPassword(password, user.password_hash)) {
       return res.status(401).json({ error: 'Usuario o clave incorrectos' })
     }
-    const token = signToken({ id: user.id, role: user.role, name: user.full_name })
-    res.json({ token, role: user.role, name: user.full_name })
+    const mustChangePassword = !!user.must_change_password
+    const token = signToken({
+      id: user.id,
+      role: user.role,
+      name: user.full_name,
+      ...(mustChangePassword ? { mcp: true } : {}),
+    })
+    res.json({ token, role: user.role, name: user.full_name, mustChangePassword })
   })
 
-  app.get('/api/portal/me', requireAuth(), (req, res) => {
-    res.json({ id: req.user.id, role: req.user.role, name: req.user.name })
+  app.get('/api/portal/me', requireAuth(null, { allowPendingChange: true }), (req, res) => {
+    res.json({ id: req.user.id, role: req.user.role, name: req.user.name, mustChangePassword: !!req.user.mcp })
+  })
+
+  app.post('/api/portal/me/password', requireAuth(null, { allowPendingChange: true }), (req, res) => {
+    const { currentPassword, newPassword } = req.body || {}
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'La clave actual y la nueva son obligatorias' })
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'La nueva clave debe tener al menos 8 caracteres' })
+    }
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ error: 'La nueva clave debe ser distinta de la actual' })
+    }
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)
+    if (!user) return res.status(401).json({ error: 'No autenticado' })
+    if (!verifyPassword(currentPassword, user.password_hash)) {
+      return res.status(401).json({ error: 'La clave actual es incorrecta' })
+    }
+    db.prepare('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?').run(
+      hashPassword(newPassword),
+      user.id
+    )
+    const token = signToken({ id: user.id, role: user.role, name: user.full_name })
+    res.json({ token, role: user.role, name: user.full_name, mustChangePassword: false })
   })
 
   // --- Admin: user management ---
@@ -113,7 +152,7 @@ export function registerPortalRoutes(app) {
     }
     const user = db.prepare("SELECT id FROM users WHERE id = ? AND role != 'admin'").get(id)
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })
-    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(password), id)
+    db.prepare('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?').run(hashPassword(password), id)
     res.json({ ok: true })
   })
 

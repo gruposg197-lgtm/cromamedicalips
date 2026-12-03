@@ -1,3 +1,14 @@
+/**
+ * @file Logotipo de Croma Medical (isotipo SVG + texto).
+ */
+
+/**
+ * Isotipo (solo el símbolo) en SVG.
+ * @param {Object} props
+ * @param {string} [props.color='#020b4c'] - Color de relleno/trazo.
+ * @param {number} [props.size=32] - Tamaño en px.
+ * @returns {JSX.Element}
+ */
 export function LogoMark({ color = '#020b4c', size = 32 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -11,6 +22,13 @@ export function LogoMark({ color = '#020b4c', size = 32 }) {
   )
 }
 
+/**
+ * Logotipo completo; las proporciones del texto escalan con `size`.
+ * @param {Object} props
+ * @param {boolean} [props.dark=false] - Variante para fondos oscuros.
+ * @param {number} [props.size=32] - Tamaño del isotipo en px.
+ * @returns {JSX.Element}
+ */
 export default function Logo({ dark = false, size = 32 }) {
   const mark = dark ? '#ffffff' : '#020b4c'
   const title = dark ? '#ffffff' : '#020b4c'

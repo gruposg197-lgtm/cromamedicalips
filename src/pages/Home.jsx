@@ -1,9 +1,20 @@
+/**
+ * @file Página de Inicio.
+ */
+
 import { Link } from 'react-router-dom'
 import { LogoMark } from '../components/Logo'
 import { IconHeart, IconShield, IconUsers, IconProgress } from '../components/icons'
 import AliadosCarousel from '../components/AliadosCarousel'
+import { useMeta } from '../lib/useMeta'
 
+/**
+ * Página de inicio (usa los metadatos por defecto del sitio).
+ * @returns {JSX.Element}
+ */
 export default function Home() {
+  useMeta({})
+
   return (
     <>
       {/* HERO */}
@@ -233,6 +244,13 @@ export default function Home() {
   )
 }
 
+/**
+ * Ítem destacado con título y subtítulo.
+ * @param {Object} props
+ * @param {string} props.title
+ * @param {string} props.sub
+ * @returns {JSX.Element}
+ */
 function Feature({ title, sub }) {
   return (
     <div className="feature-item">
@@ -245,6 +263,14 @@ function Feature({ title, sub }) {
   )
 }
 
+/**
+ * Tarjeta de pilar con ícono, título y texto.
+ * @param {Object} props
+ * @param {React.ComponentType<{size?: number}>} props.Icon - Componente de ícono.
+ * @param {string} props.title
+ * @param {string} props.text
+ * @returns {JSX.Element}
+ */
 function Pillar({ Icon, title, text }) {
   return (
     <div className="pillar-card">

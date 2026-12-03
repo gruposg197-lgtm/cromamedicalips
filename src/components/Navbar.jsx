@@ -1,3 +1,7 @@
+/**
+ * @file Barra de navegación principal con menú colapsable en móvil.
+ */
+
 import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
@@ -13,6 +17,10 @@ const LINKS = [
   { label: 'Contacto', to: '/contacto' },
 ]
 
+/**
+ * Navbar con enlaces, acceso al Portal y botón de agendar; cierra el menú al navegar.
+ * @returns {JSX.Element}
+ */
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()

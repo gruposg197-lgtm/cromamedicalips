@@ -58,7 +58,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 56px;
   align-items: center;
-  padding: 76px 0 60px;
+  padding-top: 76px;
+  padding-bottom: 60px;
 }
 
 .hero-copy-h1 {
@@ -186,7 +187,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 22px 0;
+  padding-top: 22px;
+  padding-bottom: 22px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-faint);
@@ -997,6 +999,29 @@
   resize: none;
 }
 
+.form-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.form-consent input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.form-consent label {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.form-consent a {
+  color: var(--navy);
+  font-weight: 600;
+}
+
 .form-submit {
   background: var(--navy);
   color: #fff;
@@ -1034,7 +1059,8 @@
   align-items: center;
   max-width: 1000px;
   margin: 0 auto;
-  padding: 90px 0;
+  padding-top: 90px;
+  padding-bottom: 90px;
 }
 
 .portal-login-copy h1 {
@@ -1192,13 +1218,15 @@
 @media (max-width: 860px) {
   .portal-login {
     grid-template-columns: 1fr;
-    padding: 48px 0;
+    padding-top: 48px;
+    padding-bottom: 48px;
   }
 }
 
 /* ===================== PORTAL · DASHBOARD ===================== */
 .dashboard-wrap {
-  padding: 40px 0 80px;
+  padding-top: 40px;
+  padding-bottom: 80px;
 }
 
 .welcome-bar {

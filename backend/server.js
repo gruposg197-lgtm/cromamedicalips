@@ -1,3 +1,8 @@
+/**
+ * @file Backend de prueba local (solo desarrollo, nunca en producción). Expone
+ * POST /api/contacto, POST /api/pqrsf (correos vía cuenta de prueba Ethereal, no reales),
+ * GET /api/health y las rutas del Portal. Se inicia con `npm start` y escucha en :4310.
+ */
 import express from 'express'
 import cors from 'cors'
 import nodemailer from 'nodemailer'
@@ -47,9 +52,11 @@ function handleForm(formKey) {
     }
 
     const subject = `[Croma Medical] Nueva solicitud de ${form.label}`
-    const text = Object.entries(data)
-      .map(([key, value]) => `${key}: ${value}`)
-      .join('\n')
+    const lines = Object.entries(data).map(([key, value]) => `${key}: ${value}`)
+    lines.push('---')
+    lines.push(`Consentimiento aceptado el: ${new Date().toISOString()} (hora del servidor)`)
+    lines.push(`IP del remitente: ${req.ip || 'desconocida'}`)
+    const text = lines.join('\n')
 
     try {
       const transporter = await transporterPromise

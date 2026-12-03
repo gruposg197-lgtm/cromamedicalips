@@ -1,4 +1,19 @@
 <?php
+/**
+ * Router de la API del Portal (pacientes, empresas, personal y administrador).
+ *
+ * Punto de entrada único: el `.htaccess` de esta carpeta reescribe todas las peticiones a
+ * este archivo. La ruta se calcula tomando lo que sigue a `/portal` en `REQUEST_URI`
+ * (ej. `/api/portal/login` -> `/login`) y se despacha por método + ruta con bloques `if`
+ * secuenciales; cada bloque termina con `respond()` (que hace `exit`). Si ninguno coincide
+ * responde 404 `{"error":"Ruta no encontrada"}`.
+ *
+ * Autenticación: `Authorization: Bearer <token>` obtenido en `POST /login`. Las rutas
+ * protegidas usan `require_auth()`, que responde 401/403 y termina si no hay permiso.
+ * Roles: `admin`, `staff`, `patient`, `company`.
+ *
+ * @package CromaMedical\Portal
+ */
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -11,6 +26,11 @@ $path = rtrim($path, '/');
 if ($path === '') $path = '/';
 $method = $_SERVER['REQUEST_METHOD'];
 
+/**
+ * `POST /login` — público (sin token).
+ * Cuerpo: `{ username, password }`.
+ * Respuesta: `{ token, role, name }`; 400 si faltan datos, 401 si las credenciales son incorrectas.
+ */
 // POST /login
 if ($method === 'POST' && $path === '/login') {
     $body = read_json_body();
@@ -24,19 +44,73 @@ if ($method === 'POST' && $path === '/login') {
     if (!$user || !verify_password($password, $user['password_hash'])) {
         respond(['error' => 'Usuario o clave incorrectos'], 401);
     }
-    $token = sign_token(['id' => (int) $user['id'], 'role' => $user['role'], 'name' => $user['full_name']]);
-    respond(['token' => $token, 'role' => $user['role'], 'name' => $user['full_name']]);
+    $mustChange = !empty($user['must_change_password']);
+    $claims = ['id' => (int) $user['id'], 'role' => $user['role'], 'name' => $user['full_name']];
+    if ($mustChange) $claims['mcp'] = true;
+    $token = sign_token($claims);
+    respond([
+        'token' => $token,
+        'role' => $user['role'],
+        'name' => $user['full_name'],
+        'mustChangePassword' => $mustChange,
+    ]);
 }
 
+/**
+ * `GET /me` — cualquier usuario autenticado (también con cambio de clave pendiente).
+ * Cuerpo: ninguno.
+ * Respuesta: `{ id, role, name, mustChangePassword }` (tomados del token).
+ */
 // GET /me
 if ($method === 'GET' && $path === '/me') {
-    $user = require_auth();
-    respond(['id' => $user['id'], 'role' => $user['role'], 'name' => $user['name']]);
+    $user = require_auth(null, true);
+    respond([
+        'id' => $user['id'],
+        'role' => $user['role'],
+        'name' => $user['name'],
+        'mustChangePassword' => !empty($user['mcp']),
+    ]);
 }
 
+/**
+ * `POST /me/password` — cualquier usuario autenticado (también con cambio pendiente).
+ * Cuerpo: `{ currentPassword, newPassword }` (nueva: mínimo 8 caracteres y distinta de la actual).
+ * Respuesta: `{ token, role, name, mustChangePassword: false }` con un token nuevo;
+ * 400 si la nueva no es válida, 401 si la actual es incorrecta.
+ */
+// POST /me/password
+if ($method === 'POST' && $path === '/me/password') {
+    $auth = require_auth(null, true);
+    $body = read_json_body();
+    $current = $body['currentPassword'] ?? '';
+    $new = $body['newPassword'] ?? '';
+    if (!$current || !$new) respond(['error' => 'La clave actual y la nueva son obligatorias'], 400);
+    if (strlen($new) < 8) respond(['error' => 'La nueva clave debe tener al menos 8 caracteres'], 400);
+    if ($new === $current) respond(['error' => 'La nueva clave debe ser distinta de la actual'], 400);
+
+    $db = get_db();
+    $stmt = $db->prepare('SELECT * FROM users WHERE id = ?');
+    $stmt->execute([(int) $auth['id']]);
+    $user = $stmt->fetch();
+    if (!$user) respond(['error' => 'No autenticado'], 401);
+    if (!verify_password($current, $user['password_hash'])) {
+        respond(['error' => 'La clave actual es incorrecta'], 401);
+    }
+    $db->prepare('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?')
+        ->execute([hash_password($new), (int) $user['id']]);
+    $token = sign_token(['id' => (int) $user['id'], 'role' => $user['role'], 'name' => $user['full_name']]);
+    respond(['token' => $token, 'role' => $user['role'], 'name' => $user['full_name'], 'mustChangePassword' => false]);
+}
+
+/**
+ * `GET /admin/users` — roles: admin, staff.
+ * Cuerpo: ninguno.
+ * Respuesta: `{ users: [{ id, username, full_name, role, cedula, created_at, cedulas? }] }`
+ * sin administradores; `cedulas` (`[{ cedula, nombre }]`) solo para usuarios `company`.
+ */
 // GET /admin/users
 if ($method === 'GET' && $path === '/admin/users') {
-    require_auth(['admin']);
+    require_auth(['admin', 'staff']);
     $db = get_db();
     $users = $db->query("SELECT id, username, full_name, role, cedula, created_at FROM users WHERE role != 'admin' ORDER BY created_at DESC")->fetchAll();
     $cedulaStmt = $db->prepare('SELECT cedula, nombre FROM company_patients WHERE company_user_id = ?');
@@ -50,9 +124,38 @@ if ($method === 'GET' && $path === '/admin/users') {
     respond(['users' => $users]);
 }
 
+/**
+ * `POST /admin/users/staff` — roles: admin.
+ * Cuerpo: `{ username, password, fullName }`.
+ * Respuesta: `{ ok: true, id }`; 400 si faltan campos o el usuario ya existe.
+ */
+// POST /admin/users/staff
+if ($method === 'POST' && $path === '/admin/users/staff') {
+    require_auth(['admin']);
+    $body = read_json_body();
+    $username = $body['username'] ?? '';
+    $password = $body['password'] ?? '';
+    $fullName = $body['fullName'] ?? '';
+    if (!$username || !$password || !$fullName) {
+        respond(['error' => 'Faltan campos obligatorios'], 400);
+    }
+    try {
+        $stmt = get_db()->prepare('INSERT INTO users (username, password_hash, role, full_name) VALUES (?, ?, "staff", ?)');
+        $stmt->execute([$username, hash_password($password), $fullName]);
+        respond(['ok' => true, 'id' => (int) get_db()->lastInsertId()]);
+    } catch (Exception $e) {
+        respond(['error' => 'El usuario ya existe'], 400);
+    }
+}
+
+/**
+ * `POST /admin/users/patient` — roles: admin, staff.
+ * Cuerpo: `{ username, password, fullName, cedula }`.
+ * Respuesta: `{ ok: true, id }`; 400 si faltan campos o el usuario ya existe.
+ */
 // POST /admin/users/patient
 if ($method === 'POST' && $path === '/admin/users/patient') {
-    require_auth(['admin']);
+    require_auth(['admin', 'staff']);
     $body = read_json_body();
     $username = $body['username'] ?? '';
     $password = $body['password'] ?? '';
@@ -70,9 +173,14 @@ if ($method === 'POST' && $path === '/admin/users/patient') {
     }
 }
 
+/**
+ * `POST /admin/users/company` — roles: admin, staff.
+ * Cuerpo: `{ username, password, companyName, cedulas: [{ cedula, nombre? }] }` (al menos una cédula).
+ * Respuesta: `{ ok: true, id }`; 400 si faltan campos o el usuario ya existe (transacción revertida).
+ */
 // POST /admin/users/company
 if ($method === 'POST' && $path === '/admin/users/company') {
-    require_auth(['admin']);
+    require_auth(['admin', 'staff']);
     $body = read_json_body();
     $username = $body['username'] ?? '';
     $password = $body['password'] ?? '';
@@ -101,6 +209,11 @@ if ($method === 'POST' && $path === '/admin/users/company') {
     }
 }
 
+/**
+ * `DELETE /admin/users/{id}` — roles: admin.
+ * Cuerpo: ninguno.
+ * Respuesta: `{ ok: true }` (no borra administradores; también elimina sus cédulas asociadas).
+ */
 // DELETE /admin/users/{id}
 if ($method === 'DELETE' && preg_match('#^/admin/users/(\d+)$#', $path, $m)) {
     require_auth(['admin']);
@@ -111,9 +224,15 @@ if ($method === 'DELETE' && preg_match('#^/admin/users/(\d+)$#', $path, $m)) {
     respond(['ok' => true]);
 }
 
+/**
+ * `PUT /admin/users/{id}` — roles: admin, staff.
+ * Cuerpo para pacientes: `{ fullName, cedula }`.
+ * Cuerpo para los demás roles: `{ companyName, cedulas: [{ cedula, nombre? }] }` (reemplaza las cédulas).
+ * Respuesta: `{ ok: true }`; 404 si no existe (o es admin), 400 si faltan campos.
+ */
 // PUT /admin/users/{id}
 if ($method === 'PUT' && preg_match('#^/admin/users/(\d+)$#', $path, $m)) {
-    require_auth(['admin']);
+    require_auth(['admin', 'staff']);
     $id = (int) $m[1];
     $db = get_db();
 
@@ -147,6 +266,11 @@ if ($method === 'PUT' && preg_match('#^/admin/users/(\d+)$#', $path, $m)) {
     respond(['ok' => true]);
 }
 
+/**
+ * `POST /admin/users/{id}/reset-password` — roles: admin.
+ * Cuerpo: `{ password }` (mínimo 6 caracteres).
+ * Respuesta: `{ ok: true }`; 400 si la clave es corta, 404 si no existe (o es admin).
+ */
 // POST /admin/users/{id}/reset-password
 if ($method === 'POST' && preg_match('#^/admin/users/(\d+)/reset-password$#', $path, $m)) {
     require_auth(['admin']);
@@ -161,10 +285,16 @@ if ($method === 'POST' && preg_match('#^/admin/users/(\d+)/reset-password$#', $p
     $stmt->execute([$id]);
     if (!$stmt->fetch()) respond(['error' => 'Usuario no encontrado'], 404);
 
-    $db->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([hash_password($password), $id]);
+    // La clave puesta por el administrador es temporal: el usuario debe cambiarla al entrar.
+    $db->prepare('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?')->execute([hash_password($password), $id]);
     respond(['ok' => true]);
 }
 
+/**
+ * `GET /patient/documents` — roles: patient.
+ * Cuerpo: ninguno (la cédula sale del usuario autenticado).
+ * Respuesta: `{ cedula, documents: [...] }` (hasta 10 documentos); 500 si falla el proveedor.
+ */
 // GET /patient/documents
 if ($method === 'GET' && $path === '/patient/documents') {
     $user = require_auth(['patient']);
@@ -179,6 +309,11 @@ if ($method === 'GET' && $path === '/patient/documents') {
     }
 }
 
+/**
+ * `GET /company/documents` — roles: company.
+ * Cuerpo: ninguno.
+ * Respuesta: `{ employees: [{ cedula, nombre, documents: [...] }] }` (hasta 5 documentos por cédula); 500 si falla el proveedor.
+ */
 // GET /company/documents
 if ($method === 'GET' && $path === '/company/documents') {
     $user = require_auth(['company']);
@@ -200,6 +335,11 @@ if ($method === 'GET' && $path === '/company/documents') {
     }
 }
 
+/**
+ * `POST /patient/documents/preview` — roles: patient.
+ * Cuerpo: `{ documentId }`.
+ * Respuesta: `{ kind: 'text', content }` (mock) o `{ kind: 'iframe', url }` (graph); 400 si falta documentId, 500 en error.
+ */
 // POST /patient/documents/preview
 if ($method === 'POST' && $path === '/patient/documents/preview') {
     $user = require_auth(['patient']);
@@ -217,6 +357,11 @@ if ($method === 'POST' && $path === '/patient/documents/preview') {
     }
 }
 
+/**
+ * `POST /company/documents/preview` — roles: company.
+ * Cuerpo: `{ cedula, documentId }` (la cédula debe estar asociada a la empresa).
+ * Respuesta: `{ kind: 'text', content }` o `{ kind: 'iframe', url }`; 400 si faltan datos, 403 si la cédula no es de la empresa, 500 en error.
+ */
 // POST /company/documents/preview
 if ($method === 'POST' && $path === '/company/documents/preview') {
     $user = require_auth(['company']);

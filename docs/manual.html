@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual Croma Medical</title>
+<meta name="description" content="Manual del sitio web y del portal de pacientes de Croma Medical IPS: uso para pacientes, empresas y administradores, y guía técnica para desarrolladores.">
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f6f7fb; --text: #1b1f2a; --muted: #5b6273; --border: #dfe2ea;
+    --accent: #1d289c; --accent-soft: #e8eaf8; --code-bg: #f1f2f6; --warn-bg: #fff6e5; --warn-border: #f0c36d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12141b; --surface: #1a1d26; --text: #e6e8ee; --muted: #a0a6b5; --border: #2c3040;
+      --accent: #8f9bff; --accent-soft: #23284a; --code-bg: #20232e; --warn-bg: #2d2615; --warn-border: #8a6a24;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12141b; --surface: #1a1d26; --text: #e6e8ee; --muted: #a0a6b5; --border: #2c3040;
+    --accent: #8f9bff; --accent-soft: #23284a; --code-bg: #20232e; --warn-bg: #2d2615; --warn-border: #8a6a24;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+  nav.toc {
+    position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto;
+    padding: 32px 20px; border-right: 1px solid var(--border); font-size: 14px;
+  }
+  nav.toc .brand { font-weight: 700; color: var(--accent); margin-bottom: 16px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; }
+  nav.toc ol ol { padding-left: 14px; margin: 4px 0 8px; }
+  nav.toc a { display: block; padding: 3px 0; color: var(--muted); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  nav.toc .part { margin-top: 14px; font-weight: 600; color: var(--text); }
+  main { padding: 40px 48px 96px; min-width: 0; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 6px; }
+  .byline { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+  h3 { font-size: 18px; margin: 32px 0 8px; }
+  p, ul, ol { margin: 0 0 14px; }
+  li { margin: 4px 0; }
+  a { color: var(--accent); }
+  code { font: 13.5px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 8px 0 16px; }
+  pre code { background: none; padding: 0; overflow-wrap: normal; }
+  .table-wrap { overflow-x: auto; margin: 8px 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface); font-weight: 600; }
+  .note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); padding: 10px 14px; border-radius: 6px; margin: 12px 0 18px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
+  figure { margin: 16px 0 20px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .theme-toggle { float: right; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); padding: 20px 16px; }
+    main { padding: 24px 16px 64px; }
+    h1 { font-size: 26px; }
+  }
+  @media print {
+    nav.toc, .theme-toggle { display: none; }
+    .layout { display: block; }
+    main { padding: 0; }
+    h2 { break-before: page; border-top: 0; }
+    pre, table, figure { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contenido">
+  <div class="brand">Manual Croma Medical</div>
+  <ol>
+    <li><a href="#introduccion">Introducción</a></li>
+    <li class="part">Parte 1 · Pacientes y empresas</li>
+    <li><ol>
+      <li><a href="#entrar">Entrar al portal</a></li>
+      <li><a href="#docs-paciente">Ver sus documentos</a></li>
+      <li><a href="#docs-empresa">Documentos de afiliados</a></li>
+      <li><a href="#problemas">Problemas comunes</a></li>
+    </ol></li>
+    <li class="part">Parte 2 · Administradores y gestores</li>
+    <li><ol>
+      <li><a href="#roles">Qué puede hacer cada rol</a></li>
+      <li><a href="#crear-paciente">Crear un paciente</a></li>
+      <li><a href="#crear-empresa">Crear una empresa</a></li>
+      <li><a href="#crear-gestor">Crear un gestor</a></li>
+      <li><a href="#editar">Editar un usuario</a></li>
+      <li><a href="#reset">Restablecer contraseña</a></li>
+      <li><a href="#eliminar">Eliminar un usuario</a></li>
+    </ol></li>
+    <li class="part">Parte 3 · Desarrolladores</li>
+    <li><ol>
+      <li><a href="#tutorial">Tutorial: proyecto en local</a></li>
+      <li><a href="#explicacion">Explicación: cómo funciona</a></li>
+      <li><a href="#guias">Guías prácticas</a></li>
+      <li><a href="#referencia">Referencia</a></li>
+    </ol></li>
+  </ol>
+</nav>
+
+<main>
+<button class="theme-toggle" type="button" id="theme-toggle">Tema claro / oscuro</button>
+<h1>Manual del Portal y Sitio Web — Croma Medical IPS</h1>
+<div class="byline">Actualizado el 16 de noviembre de 2026</div>
+
+<h2 id="introduccion">Introducción</h2>
+<p>Este manual explica cómo usar y mantener el sitio web y el portal de Croma Medical IPS. Cada parte está escrita para un lector distinto; lea solo la que le corresponde.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Parte</th><th>Para quién</th><th>Qué encuentra</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Pacientes y empresas</td><td>Cómo entrar al portal y consultar sus documentos</td></tr>
+    <tr><td>2</td><td>Administradores y gestores</td><td>Cómo crear, editar y dar de baja usuarios</td></tr>
+    <tr><td>3</td><td>Desarrolladores</td><td>Instalación local, arquitectura, despliegue y referencia técnica</td></tr>
+  </tbody>
+</table></div>
+<p>La Parte 3 sigue el marco Diátaxis: un tutorial para empezar, una explicación de cómo funciona, guías para tareas concretas y una referencia para consultar.</p>
+
+<!-- ============ PARTE 1 ============ -->
+<h2 id="parte1">Parte 1 · Pacientes y empresas</h2>
+<p>Con el usuario y la contraseña que le entregó Croma Medical puede consultar sus conceptos médicos en línea. El portal no permite crear la cuenta ni cambiar la clave por su cuenta; eso lo hace la IPS.</p>
+
+<h3 id="entrar">Entrar al portal</h3>
+<ol>
+  <li>Abra la página <strong>Portal</strong> desde el menú del sitio (dirección <code>/portal</code>).</li>
+  <li>En <strong>Usuario</strong>, escriba el documento, usuario o NIT que le asignaron.</li>
+  <li>En <strong>Contraseña</strong>, escriba su clave y pulse <strong>Ingresar</strong>.</li>
+  <li>Para salir, pulse <strong>Cerrar sesión</strong> arriba a la derecha.</li>
+</ol>
+<p>La sesión dura 8 horas. Pasado ese tiempo el portal le pedirá ingresar de nuevo.</p>
+
+<h3 id="docs-paciente">Ver sus documentos (paciente)</h3>
+<p>Al entrar verá la tabla <strong>Últimos conceptos médicos</strong>, con sus 10 documentos más recientes.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Columna</th><th>Qué muestra</th></tr></thead>
+  <tbody>
+    <tr><td>Servicio prestado</td><td>El tipo de documento, por ejemplo “Historia clínica de psicología”</td></tr>
+    <tr><td>Archivo</td><td>El nombre original del archivo</td></tr>
+    <tr><td>Fecha</td><td>La fecha en que se cargó o modificó</td></tr>
+    <tr><td>Médico</td><td>El profesional que firmó el documento, si se pudo leer del PDF</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>El ícono del <strong>ojo</strong> abre una vista previa sin salir del portal. Ciérrela con la ✕ o la tecla Esc.</li>
+  <li>El ícono de <strong>descarga</strong> abre el documento en otra pestaña para guardarlo.</li>
+</ul>
+<p>Las autorizaciones y constancias de asistencia (archivos que empiezan por AUT o AS-) no se muestran: son documentos administrativos.</p>
+
+<h3 id="docs-empresa">Ver los documentos de sus afiliados (empresa)</h3>
+<p>Una cuenta de empresa ve una tarjeta por cada empleado o afiliado asociado, con su nombre y cédula. Cada tarjeta lista los 5 documentos más recientes de esa persona, con la misma vista previa y descarga.</p>
+<p>Si falta un afiliado, pida a Croma Medical que lo agregue a la cuenta de la empresa.</p>
+
+<h3 id="problemas">Problemas comunes</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Mensaje o situación</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+    <tr><td>“Usuario o clave incorrectos”</td><td>Revise mayúsculas y espacios. Si persiste, pida a Croma Medical que restablezca su clave.</td></tr>
+    <tr><td>Olvidé mi contraseña</td><td>Comuníquese con Croma Medical por la página Contacto o WhatsApp; un administrador le asigna una nueva.</td></tr>
+    <tr><td>Primera vez, no tengo cuenta</td><td>Pulse <strong>Solicita tu acceso</strong> bajo el formulario de ingreso.</td></tr>
+    <tr><td>“Todavía no tienes conceptos médicos cargados”</td><td>Aún no hay documentos en su carpeta. Si cree que es un error, contacte a la IPS.</td></tr>
+    <tr><td>“No se pudieron cargar los documentos”</td><td>Falla temporal del servidor. Intente más tarde.</td></tr>
+    <tr><td>El portal me sacó de la sesión</td><td>Pasaron 8 horas. Ingrese de nuevo.</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============ PARTE 2 ============ -->
+<h2 id="parte2">Parte 2 · Administradores y gestores</h2>
+<p>El administrador controla todas las cuentas; el gestor solo crea y edita pacientes y empresas. Ambos entran por la misma página <strong>Portal</strong> con su usuario y clave.</p>
+
+<h3 id="roles">Qué puede hacer cada rol</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Acción</th><th>Administrador</th><th>Gestor</th></tr></thead>
+  <tbody>
+    <tr><td>Ver la lista de usuarios del portal</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Crear paciente</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Crear empresa</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Editar paciente o empresa</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Crear usuario de gestión</td><td>Sí</td><td>No</td></tr>
+    <tr><td>Restablecer contraseña</td><td>Sí</td><td>No</td></tr>
+    <tr><td>Eliminar usuario</td><td>Sí</td><td>No</td></tr>
+    <tr><td>Ver documentos de pacientes</td><td>No</td><td>No</td></tr>
+  </tbody>
+</table></div>
+<p>Las cuentas de administrador no aparecen en la lista y no se pueden editar ni borrar desde el portal. El primer administrador se crea en el servidor (ver <a href="#guia-admin">Guías prácticas</a>).</p>
+<div class="note">El formulario de gestor dice “sin ver ni administrar otros usuarios”, pero en la práctica el gestor sí ve la lista y puede editar pacientes y empresas.</div>
+
+<h3 id="crear-paciente">Crear un paciente</h3>
+<ol>
+  <li>En <strong>Crear usuario paciente</strong>, escriba el nombre completo.</li>
+  <li>En <strong>Documento (cédula)</strong>, escriba la cédula exactamente como aparece en la carpeta del sistema documental (SGD). Si no coincide, el paciente no verá documentos.</li>
+  <li>Elija el <strong>usuario de acceso</strong> y una <strong>contraseña</strong>, y pulse <strong>Crear paciente</strong>.</li>
+  <li>Entregue usuario y clave al paciente por un canal seguro.</li>
+</ol>
+<p>Si aparece “El usuario ya existe”, elija otro nombre de usuario.</p>
+
+<h3 id="crear-empresa">Crear una empresa</h3>
+<ol>
+  <li>En <strong>Crear usuario empresa</strong>, escriba la razón social, el usuario y la contraseña.</li>
+  <li>En <strong>Empleados / afiliados</strong>, escriba la cédula y el nombre de cada persona. Use <strong>+ Agregar afiliado</strong> para más filas y la ✕ para quitar una.</li>
+  <li>Pulse <strong>Crear empresa</strong>. Se necesita al menos una cédula.</li>
+</ol>
+
+<h3 id="crear-gestor">Crear un usuario de gestión (solo administrador)</h3>
+<ol>
+  <li>En <strong>Crear usuario de gestión</strong>, escriba nombre completo, usuario y contraseña.</li>
+  <li>Pulse <strong>Crear usuario de gestión</strong>.</li>
+</ol>
+
+<h3 id="editar">Editar un paciente o una empresa</h3>
+<ol>
+  <li>En <strong>Usuarios del portal</strong>, pulse el ícono del <strong>lápiz</strong> junto al usuario.</li>
+  <li>Cambie el nombre, la cédula (paciente) o la lista de afiliados (empresa).</li>
+  <li>Pulse <strong>Guardar cambios</strong>.</li>
+</ol>
+<p>El nombre de usuario no se puede cambiar. Al guardar una empresa, su lista de afiliados se reemplaza completa por la que quedó en el formulario. Los usuarios de gestión no tienen lápiz.</p>
+
+<h3 id="reset">Restablecer una contraseña (solo administrador)</h3>
+<ol>
+  <li>Pulse el ícono de la <strong>llave</strong> junto al usuario.</li>
+  <li>Escriba la nueva clave (mínimo 6 caracteres) y pulse <strong>Restablecer contraseña</strong>.</li>
+  <li>Comunique la nueva clave al usuario.</li>
+</ol>
+<p>Una sesión ya abierta con la clave anterior sigue activa hasta que vence (8 horas).</p>
+
+<h3 id="eliminar">Eliminar un usuario (solo administrador)</h3>
+<ol>
+  <li>Pulse la <strong>✕</strong> junto al usuario y confirme.</li>
+</ol>
+<p>El borrado es definitivo. En una empresa también se borra su lista de afiliados; los documentos en SharePoint no se tocan. Igual que con la clave, una sesión abierta sigue activa hasta vencer.</p>
+
+<!-- ============ PARTE 3 ============ -->
+<h2 id="tutorial">Parte 3 · Tutorial: el proyecto corriendo en local</h2>
+<span class="tag">Tutorial</span>
+<p>En unos 10 minutos tendrá el sitio y el portal funcionando en su equipo, con documentos de prueba. Necesita Node.js 22.5 o superior (el backend de prueba usa <code>node:sqlite</code>) y git.</p>
+
+<h3>1. Instalar dependencias</h3>
+<pre><code>npm install
+cd backend
+npm install</code></pre>
+
+<h3>2. Arrancar el backend de prueba</h3>
+<p>Desde <code>backend/</code>:</p>
+<pre><code>npm start</code></pre>
+<p>Debe ver <code>Backend de prueba escuchando en http://localhost:4310</code>. En el primer arranque crea <code>backend/data.sqlite</code> y un administrador, e imprime su usuario y clave en la consola. Los valores se pueden cambiar con <code>ADMIN_DEFAULT_USER</code> y <code>ADMIN_DEFAULT_PASSWORD</code> en <code>backend/.env</code>.</p>
+
+<h3>3. Arrancar el frontend</h3>
+<p>En otra terminal, desde la raíz del proyecto:</p>
+<pre><code>npm run dev</code></pre>
+<p>Abra la URL que muestra Vite (normalmente <code>http://localhost:5173</code>). Sin variables <code>VITE_*</code>, el frontend llama solo al backend de prueba en <code>http://&lt;hostname&gt;:4310</code>.</p>
+
+<h3>4. Probar el portal</h3>
+<ol>
+  <li>Vaya a <code>/portal</code> e ingrese con el administrador del paso 2.</li>
+  <li>Cree un paciente con la cédula <code>52418903</code>: ya tiene documentos de ejemplo en <code>backend/mock-sgd/52418903/</code>.</li>
+  <li>Cierre sesión, ingrese como ese paciente y abra la vista previa de un documento.</li>
+</ol>
+
+<h3>5. Probar los formularios</h3>
+<p>Envíe el formulario de <strong>Contacto</strong> o <strong>PQRSF</strong>. El correo no llega a nadie: va a una cuenta falsa de Ethereal, y la consola del backend imprime un enlace de <strong>Vista previa</strong> para verlo.</p>
+
+<h3>6. Antes de entregar un cambio</h3>
+<pre><code>npm run lint
+npm run build</code></pre>
+<p>No hay pruebas automatizadas: revise el cambio en el navegador.</p>
+<div class="note">El backend de prueba no tiene el rol de gestor (<code>staff</code>). Ese rol solo se puede probar contra el backend PHP.</div>
+
+<h2 id="explicacion">Parte 3 · Explicación: cómo funciona</h2>
+<span class="tag">Explicación</span>
+<p>El sitio es una SPA de React servida como archivos estáticos; todo lo dinámico lo resuelve PHP plano en el mismo hosting cPanel.</p>
+
+<figure>
+<svg viewBox="0 0 760 480" role="img" aria-label="El navegador solo habla con cPanel; PHP llega a MySQL, correo y SharePoint" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs><marker id="arq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+  <text x="24" y="32" font-size="15" font-weight="600" fill="var(--text)">El navegador solo habla con cPanel; PHP llega a MySQL, correo y SharePoint</text>
+  <text x="24" y="52" font-size="11.5" fill="var(--muted)">Producción: archivos estáticos y PHP subidos por FTP, todo bajo el mismo dominio</text>
+  <g fill="none" stroke="var(--muted)" stroke-width="1.25">
+    <path d="M192 186H208V136H240" marker-end="url(#arq-arrow)"/>
+    <path d="M208 186V208H240" marker-end="url(#arq-arrow)"/>
+    <path d="M208 186V280H240" marker-end="url(#arq-arrow)"/>
+    <path d="M528 208H568" marker-end="url(#arq-arrow)"/>
+    <path d="M528 280H568" marker-end="url(#arq-arrow)"/>
+    <path d="M480 308V352H568" marker-end="url(#arq-arrow)"/>
+  </g>
+  <rect x="24" y="150" width="168" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+  <text x="36" y="174" font-weight="600" fill="var(--text)">Navegador</text>
+  <text x="36" y="190" font-size="11.5" fill="var(--muted)">SPA React + Vite</text>
+  <text x="36" y="206" font-size="11.5" fill="var(--muted)">sesión en localStorage</text>
+  <rect x="224" y="76" width="320" height="248" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25"/>
+  <text x="240" y="98" font-weight="600" fill="var(--text)">cPanel · mismo dominio</text>
+  <rect x="240" y="108" width="288" height="56" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.25"/>
+  <text x="252" y="132" font-weight="600" fill="var(--text)">Archivos estáticos</text>
+  <text x="252" y="148" font-size="11.5" fill="var(--muted)">dist/ + .htaccess: todo a index.html</text>
+  <rect x="240" y="180" width="288" height="56" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.25"/>
+  <text x="252" y="204" font-weight="600" fill="var(--text)">Formularios</text>
+  <text x="252" y="220" font-size="11.5" fill="var(--muted)">api/contacto.php · api/pqrsf.php</text>
+  <rect x="240" y="252" width="288" height="56" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.25"/>
+  <text x="252" y="276" font-weight="600" fill="var(--text)">API del portal</text>
+  <text x="252" y="292" font-size="11.5" fill="var(--muted)">api/portal/index.php · JWT de 8 h</text>
+  <rect x="568" y="180" width="168" height="56" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+  <text x="580" y="204" font-weight="600" fill="var(--text)">Correo</text>
+  <text x="580" y="220" font-size="11.5" fill="var(--muted)">mail() del hosting</text>
+  <rect x="568" y="252" width="168" height="56" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+  <text x="580" y="276" font-weight="600" fill="var(--text)">MySQL</text>
+  <text x="580" y="292" font-size="11.5" fill="var(--muted)">usuarios y afiliados</text>
+  <rect x="568" y="324" width="168" height="56" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.25"/>
+  <text x="580" y="348" font-weight="600" fill="var(--text)">SharePoint</text>
+  <text x="580" y="364" font-size="11.5" fill="var(--muted)">Graph, o mock-sgd/</text>
+  <rect x="24" y="400" width="712" height="56" rx="8" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="40" y="424" fill="var(--text)">En local, backend/ (Node, puerto 4310) reemplaza a las dos piezas PHP:</text>
+  <text x="40" y="442" fill="var(--muted)">correo falso de Ethereal, base SQLite y documentos de backend/mock-sgd/.</text>
+</svg>
+<figcaption>Arquitectura en producción · 1 dominio, 3 piezas PHP, 3 servicios</figcaption>
+</figure>
+<p>Como el navegador llama a rutas del mismo dominio, no depende de CORS. El backend Node existe solo para desarrollar sin un servidor PHP.</p>
+
+<h3>Dos backends, no confundirlos</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th><code>backend/</code> (Node)</th><th><code>backend-php/</code> (PHP)</th></tr></thead>
+  <tbody>
+    <tr><td>Uso</td><td>Solo desarrollo local</td><td>Producción en cPanel</td></tr>
+    <tr><td>Correo</td><td>Cuenta falsa de Ethereal</td><td><code>mail()</code> real</td></tr>
+    <tr><td>Base de datos</td><td>SQLite (<code>data.sqlite</code>)</td><td>MySQL</td></tr>
+    <tr><td>Rol gestor (<code>staff</code>)</td><td>No existe</td><td>Sí</td></tr>
+    <tr><td>Se despliega</td><td>Nunca</td><td>Por FTP, sin compilar ni Composer</td></tr>
+  </tbody>
+</table></div>
+<p>Un cambio de lógica en el portal debe hacerse en los dos para que el entorno local siga siendo fiel.</p>
+
+<h3>Rutas y páginas</h3>
+<p><code>src/App.jsx</code> envuelve <code>Navbar</code>, las rutas, <code>Footer</code> y el botón de WhatsApp en un <code>BrowserRouter</code> con <code>basename={import.meta.env.BASE_URL}</code>. Ese <code>basename</code> permite publicar el sitio en una subcarpeta; no lo quite. Como no hay renderizado en servidor, cada página llama a <code>useMeta</code> para fijar título, descripción, etiquetas Open Graph y enlace canónico.</p>
+
+<h3>Inicio de sesión</h3>
+<ol>
+  <li><code>POST /login</code> compara la clave con su hash bcrypt.</li>
+  <li>Si coincide, firma un JWT con HMAC-SHA256 y <code>JWT_SECRET</code>, con <code>id</code>, <code>role</code>, <code>name</code> y vencimiento a las 8 horas.</li>
+  <li>El frontend guarda token, rol y nombre en <code>localStorage</code> (<code>croma_portal_session</code>) y al recargar lo valida con <code>GET /me</code>.</li>
+  <li>Cada ruta protegida llama a <code>require_auth([...roles])</code>: 401 si el token falta o venció, 403 si el rol no está permitido.</li>
+</ol>
+<div class="note">No hay revocación: un token sigue siendo válido hasta vencer aunque se borre el usuario o se cambie su clave. La única forma de cerrar todas las sesiones a la vez es cambiar <code>JWT_SECRET</code>.</div>
+
+<h3>Cómo se encuentran los documentos</h3>
+<p><code>docs-provider.php</code> decide según <code>DOC_PROVIDER</code>. Con <code>mock</code> lee <code>mock-sgd/&lt;cédula&gt;/</code>, protegido de acceso web por su propio <code>.htaccess</code>. Con <code>graph</code> busca en SharePoint carpetas <code>CC {cédula} …</code> bajo la carpeta base, reúne sus archivos, quita duplicados y los ordena por fecha. Oculta los archivos administrativos (<code>AUT…</code>, <code>AS-…</code>) y lee el médico firmante del texto del PDF sin librerías externas. El nombre visible del servicio lo deduce el frontend del código del archivo (por ejemplo <code>HCPS</code> = historia clínica de psicología), según el instructivo INS-FIN-011.</p>
+
+<h2 id="guias">Parte 3 · Guías prácticas</h2>
+<span class="tag">Guías</span>
+<p>Producción son archivos estáticos más PHP, subidos por FTP al directorio home de la cuenta cPanel, que ya es la raíz web (no hay <code>public_html/</code> debajo). No hay SSH ni Node en el servidor.</p>
+
+<h3 id="guia-deploy">Desplegar el sitio en cPanel</h3>
+<ol>
+  <li>Cree <code>.env.production</code> en la raíz del proyecto con rutas bajo la misma base del despliegue:
+<pre><code>VITE_CONTACTO_ENDPOINT=/api/contacto.php
+VITE_PQRSF_ENDPOINT=/api/pqrsf.php
+VITE_PORTAL_API=/api/portal</code></pre></li>
+  <li>Compile. En la raíz del dominio:
+<pre><code>npm run build</code></pre>
+  En una subcarpeta, indique la base, con barra final, y anteponga esa base a las tres variables:
+<pre><code>npm run build -- --base=/subcarpeta/</code></pre></li>
+  <li>Suba por FTP el contenido de <code>dist/</code> a la raíz web. Incluye <code>.htaccess</code>, que redirige todas las rutas a <code>index.html</code> y desactiva el listado de carpetas.</li>
+  <li>Suba <code>backend-php/mailer.php</code> y <code>backend-php/api/</code> para que queden en <code>/api/contacto.php</code> y <code>/api/pqrsf.php</code>.</li>
+  <li>Suba <code>backend-php/portal/</code> a <code>/api/portal/</code> (sin <code>config.php</code> de su equipo; vea la guía siguiente).</li>
+  <li>Abra el sitio, recorra varias páginas, recargue una ruta interna como <code>/portal</code> y envíe un formulario de prueba.</li>
+</ol>
+<div class="note">No reemplace el bloque <code># BEGIN cPanel-generated php ini directives</code> de <code>public/.htaccess</code>: lo escribe el MultiPHP INI Editor de cPanel. En JSX, use siempre <code>${import.meta.env.BASE_URL}</code> delante de rutas a <code>public/</code> (ver <code>AliadosCarousel.jsx</code>); una ruta como <code>"/aliados/x.png"</code> se rompe en una subcarpeta.</div>
+
+<h3 id="guia-admin">Instalar el portal y crear el primer administrador</h3>
+<ol>
+  <li>En cPanel, cree la base MySQL y su usuario. En phpMyAdmin, importe <code>backend-php/portal/schema.sql</code>. Ya incluye el rol <code>staff</code>, así que no hace falta correr <code>migrate.php</code> ni <code>migrate-staff-role.php</code> en una instalación nueva.</li>
+  <li>Copie <code>config.sample.php</code> a <code>config.php</code> y complete <code>DB_*</code>, un <code>JWT_SECRET</code> largo y aleatorio y un <code>SETUP_KEY</code> distinto. Deje <code>DOC_PROVIDER</code> en <code>'mock'</code>.</li>
+  <li>Suba <code>config.php</code> a <code>/api/portal/</code>. Nunca lo suba a git.</li>
+  <li>Visite una sola vez:
+<pre><code>https://&lt;dominio&gt;/api/portal/seed-admin.php?key=&lt;SETUP_KEY&gt;&amp;username=admin&amp;password=&lt;clave&gt;</code></pre></li>
+  <li><strong>Borre <code>seed-admin.php</code> del servidor de inmediato</strong>, y también <code>migrate*.php</code> si los subió.</li>
+  <li>Cambie <code>SETUP_KEY</code> en <code>config.php</code>. La clave y la contraseña del admin quedaron en texto plano en los logs de acceso del hosting porque viajaron en la URL. Para mayor seguridad, restablezca luego esa contraseña.</li>
+  <li>Ingrese en <code>/portal</code> con el administrador.</li>
+</ol>
+
+<h3 id="guia-graph">Conectar los documentos reales de SharePoint</h3>
+<ol>
+  <li>En Azure Portal, vaya a <strong>Microsoft Entra ID → Registros de aplicaciones → Nuevo registro</strong>.</li>
+  <li>Copie el ID de directorio a <code>MS_TENANT_ID</code> y el ID de aplicación a <code>MS_CLIENT_ID</code>.</li>
+  <li>En <strong>Certificados y secretos</strong>, cree un secreto de cliente y copie su valor a <code>MS_CLIENT_SECRET</code>. Solo se muestra una vez.</li>
+  <li>En <strong>Permisos de API</strong>, agregue el permiso de aplicación de Microsoft Graph <code>Sites.Read.All</code> y conceda el consentimiento de administrador.</li>
+  <li>Complete <code>MS_SITE_HOSTNAME</code>, <code>MS_SITE_PATH</code>, <code>MS_LIBRARY_NAME</code> y <code>MS_BASE_FOLDER_PATH</code>.</li>
+  <li>Cambie <code>DOC_PROVIDER</code> a <code>'graph'</code> y suba <code>config.php</code>.</li>
+  <li>Ingrese con un paciente real y confirme que aparecen sus documentos.</li>
+</ol>
+<p>Cada paciente se busca en todo el árbol bajo <code>MS_BASE_FOLDER_PATH</code>, en carpetas con nombre <code>CC {cédula} - {nombre}</code>. Si una persona tiene varias carpetas, se reúnen los archivos de todas. <code>Sites.Read.All</code> da lectura a todos los sitios del tenant; para limitarla a uno se usa <code>Sites.Selected</code>.</p>
+
+<h3 id="guia-pagina">Agregar una página nueva al sitio</h3>
+<ol>
+  <li>Cree <code>src/pages/MiPagina.jsx</code> y llame a <code>useMeta({ title, description })</code> al inicio del componente.</li>
+  <li>Agregue la ruta en <code>src/App.jsx</code> dentro de <code>&lt;Routes&gt;</code>.</li>
+  <li>Si debe indexarse, agréguela a <code>public/sitemap.xml</code>.</li>
+  <li>Corra <code>npm run lint</code> y <code>npm run build</code>, y revise la página en el navegador.</li>
+</ol>
+
+<h2 id="referencia">Parte 3 · Referencia</h2>
+<span class="tag">Referencia</span>
+
+<h3>API del portal</h3>
+<p>Base: <code>VITE_PORTAL_API</code> (producción <code>/api/portal</code>). Todas las rutas salvo <code>/login</code> exigen <code>Authorization: Bearer &lt;token&gt;</code>. Cuerpos y respuestas en JSON; los errores responden <code>{"error": "..."}</code>.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Método y ruta</th><th>Roles</th><th>Cuerpo</th><th>Respuesta</th></tr></thead>
+  <tbody>
+    <tr><td><code>POST /login</code></td><td>público</td><td><code>username</code>, <code>password</code></td><td><code>token</code>, <code>role</code>, <code>name</code></td></tr>
+    <tr><td><code>GET /me</code></td><td>cualquiera</td><td>—</td><td><code>id</code>, <code>role</code>, <code>name</code></td></tr>
+    <tr><td><code>GET /admin/users</code></td><td>admin, staff</td><td>—</td><td><code>users[]</code> (sin admins; empresas con <code>cedulas[]</code>)</td></tr>
+    <tr><td><code>POST /admin/users/patient</code></td><td>admin, staff</td><td><code>username</code>, <code>password</code>, <code>fullName</code>, <code>cedula</code></td><td><code>ok</code>, <code>id</code></td></tr>
+    <tr><td><code>POST /admin/users/company</code></td><td>admin, staff</td><td><code>username</code>, <code>password</code>, <code>companyName</code>, <code>cedulas[{cedula, nombre}]</code></td><td><code>ok</code>, <code>id</code></td></tr>
+    <tr><td><code>POST /admin/users/staff</code></td><td>admin</td><td><code>username</code>, <code>password</code>, <code>fullName</code></td><td><code>ok</code>, <code>id</code></td></tr>
+    <tr><td><code>PUT /admin/users/{id}</code></td><td>admin, staff</td><td>paciente: <code>fullName</code>, <code>cedula</code> · empresa: <code>companyName</code>, <code>cedulas[]</code></td><td><code>ok</code></td></tr>
+    <tr><td><code>POST /admin/users/{id}/reset-password</code></td><td>admin</td><td><code>password</code> (mín. 6)</td><td><code>ok</code></td></tr>
+    <tr><td><code>DELETE /admin/users/{id}</code></td><td>admin</td><td>—</td><td><code>ok</code></td></tr>
+    <tr><td><code>GET /patient/documents</code></td><td>patient</td><td>—</td><td><code>cedula</code>, <code>documents[]</code> (10 más recientes)</td></tr>
+    <tr><td><code>GET /company/documents</code></td><td>company</td><td>—</td><td><code>employees[{cedula, nombre, documents[]}]</code> (5 c/u)</td></tr>
+    <tr><td><code>POST /patient/documents/preview</code></td><td>patient</td><td><code>documentId</code></td><td><code>kind</code> (<code>iframe</code> + <code>url</code>, o <code>text</code> + <code>content</code>)</td></tr>
+    <tr><td><code>POST /company/documents/preview</code></td><td>company</td><td><code>cedula</code>, <code>documentId</code></td><td>igual; 403 si la cédula no es de la empresa</td></tr>
+  </tbody>
+</table></div>
+<p>Un documento trae <code>id</code>, <code>name</code>, <code>modifiedAt</code>, <code>downloadUrl</code> o <code>viewUrl</code>, y <code>medico</code> (leído del texto “Firmado Electrónicamente” del PDF). Códigos: 400 datos faltantes, 401 sin sesión o token vencido, 403 rol no permitido, 404 ruta o usuario inexistente, 500 fallo al leer documentos.</p>
+<div class="note"><code>bootstrap.php</code> no incluye <code>PUT</code> en <code>Access-Control-Allow-Methods</code>. No afecta mientras el SPA y la API compartan dominio, pero editar usuarios fallaría desde otro origen.</div>
+
+<h3>Formularios</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Endpoint</th><th>Destinatario</th><th>Campos obligatorios</th></tr></thead>
+  <tbody>
+    <tr><td><code>/api/contacto.php</code></td><td>direccion.medica@cromamedical.com</td><td><code>name</code>, <code>doc</code>, <code>phone</code>, <code>email</code>, <code>program</code>, <code>message</code></td></tr>
+    <tr><td><code>/api/pqrsf.php</code></td><td>calidad@cromamedical.com</td><td><code>name</code>, <code>doc</code>, <code>phone</code>, <code>email</code>, <code>tipo</code>, <code>message</code></td></tr>
+  </tbody>
+</table></div>
+<p>Solo aceptan <code>POST</code>. El correo agrega la hora del consentimiento y la IP del remitente.</p>
+
+<h3>Variables de entorno del frontend</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Variable</th><th>Producción</th><th>Sin definir</th></tr></thead>
+  <tbody>
+    <tr><td><code>VITE_CONTACTO_ENDPOINT</code></td><td><code>/api/contacto.php</code></td><td><code>http://&lt;host&gt;:4310/api/contacto</code></td></tr>
+    <tr><td><code>VITE_PQRSF_ENDPOINT</code></td><td><code>/api/pqrsf.php</code></td><td><code>http://&lt;host&gt;:4310/api/pqrsf</code></td></tr>
+    <tr><td><code>VITE_PORTAL_API</code></td><td><code>/api/portal</code></td><td><code>http://&lt;host&gt;:4310/api/portal</code></td></tr>
+  </tbody>
+</table></div>
+<p>Se leen al compilar: cambiarlas exige un nuevo <code>npm run build</code>.</p>
+
+<h3>Claves de <code>config.php</code></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Clave</th><th>Uso</th></tr></thead>
+  <tbody>
+    <tr><td><code>DB_HOST</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASS</code></td><td>Conexión MySQL</td></tr>
+    <tr><td><code>JWT_SECRET</code></td><td>Firma de tokens. Cambiarla cierra todas las sesiones</td></tr>
+    <tr><td><code>SETUP_KEY</code></td><td>Clave de un solo uso de <code>seed-admin.php</code> y <code>migrate*.php</code></td></tr>
+    <tr><td><code>DOC_PROVIDER</code></td><td><code>'mock'</code> (carpeta <code>mock-sgd/&lt;cédula&gt;/</code>) o <code>'graph'</code> (SharePoint)</td></tr>
+    <tr><td><code>MS_TENANT_ID</code>, <code>MS_CLIENT_ID</code>, <code>MS_CLIENT_SECRET</code></td><td>Registro de la app en Entra ID</td></tr>
+    <tr><td><code>MS_SITE_HOSTNAME</code>, <code>MS_SITE_PATH</code></td><td>Sitio de SharePoint</td></tr>
+    <tr><td><code>MS_LIBRARY_NAME</code></td><td>Biblioteca de documentos, normalmente <code>Documentos</code></td></tr>
+    <tr><td><code>MS_BASE_FOLDER_PATH</code></td><td>Carpeta raíz donde se buscan las carpetas <code>CC {cédula}</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3>Base de datos</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Tabla</th><th>Columna</th><th>Tipo</th><th>Nota</th></tr></thead>
+  <tbody>
+    <tr><td><code>users</code></td><td><code>id</code></td><td>INT, autoincremental</td><td>Clave primaria</td></tr>
+    <tr><td><code>users</code></td><td><code>username</code></td><td>VARCHAR(190)</td><td>Único</td></tr>
+    <tr><td><code>users</code></td><td><code>password_hash</code></td><td>VARCHAR(255)</td><td>bcrypt</td></tr>
+    <tr><td><code>users</code></td><td><code>role</code></td><td>ENUM admin, patient, company, staff</td><td></td></tr>
+    <tr><td><code>users</code></td><td><code>full_name</code></td><td>VARCHAR(255)</td><td>Nombre o razón social</td></tr>
+    <tr><td><code>users</code></td><td><code>cedula</code></td><td>VARCHAR(50), nulo</td><td>Solo pacientes</td></tr>
+    <tr><td><code>users</code></td><td><code>created_at</code></td><td>DATETIME</td><td></td></tr>
+    <tr><td><code>company_patients</code></td><td><code>id</code></td><td>INT, autoincremental</td><td>Clave primaria</td></tr>
+    <tr><td><code>company_patients</code></td><td><code>company_user_id</code></td><td>INT</td><td>FK a <code>users.id</code>, borrado en cascada</td></tr>
+    <tr><td><code>company_patients</code></td><td><code>cedula</code>, <code>nombre</code></td><td>VARCHAR</td><td>Afiliado de la empresa</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Rutas del sitio</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Ruta</th><th>Página</th></tr></thead>
+  <tbody>
+    <tr><td><code>/</code></td><td>Inicio</td></tr>
+    <tr><td><code>/nosotros</code></td><td>Nosotros</td></tr>
+    <tr><td><code>/programas</code></td><td>Programas</td></tr>
+    <tr><td><code>/sedes</code></td><td>Sedes</td></tr>
+    <tr><td><code>/contacto</code></td><td>Contacto</td></tr>
+    <tr><td><code>/portal</code></td><td>Portal</td></tr>
+    <tr><td><code>/seguridad-del-paciente</code></td><td>Seguridad del paciente</td></tr>
+    <tr><td><code>/pqrsf</code></td><td>PQRSF</td></tr>
+    <tr><td><code>/tratamiento-de-datos</code></td><td>Tratamiento de datos</td></tr>
+    <tr><td><code>/terminos-y-condiciones</code></td><td>Términos y condiciones</td></tr>
+    <tr><td><code>/demo-efecto-hero</code></td><td>Demo del carrusel del inicio</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Comandos</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm run dev</code></td><td>Servidor de desarrollo Vite (puerto 5173 o siguiente libre)</td></tr>
+    <tr><td><code>npm run build</code></td><td>Compila a <code>dist/</code></td></tr>
+    <tr><td><code>npm run preview</code></td><td>Sirve <code>dist/</code> en local</td></tr>
+    <tr><td><code>npm run lint</code></td><td>Revisa el código con oxlint</td></tr>
+    <tr><td><code>cd backend &amp;&amp; npm start</code></td><td>Backend de prueba en el puerto 4310</td></tr>
+  </tbody>
+</table></div>
+</main>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    try { var saved = localStorage.getItem('manual-theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      var current = root.getAttribute('data-theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('manual-theme', next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

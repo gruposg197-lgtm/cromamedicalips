@@ -1,7 +1,15 @@
+/**
+ * @file Pie de página global con enlaces institucionales y datos de contacto.
+ */
+
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
 import './Footer.css'
 
+/**
+ * Pie de página del sitio.
+ * @returns {JSX.Element}
+ */
 export default function Footer() {
   return (
     <footer className="footer">
@@ -33,6 +41,15 @@ export default function Footer() {
             <li><Link to="/portal">Portal de pacientes</Link></li>
             <li><Link to="/seguridad-del-paciente">Seguridad del paciente</Link></li>
             <li><Link to="/pqrsf">PQRSF</Link></li>
+            <li><Link to="/tratamiento-de-datos">Tratamiento de datos personales</Link></li>
+            <li><Link to="/terminos-y-condiciones">Términos y condiciones</Link></li>
+            <li>
+              <a href={`${import.meta.env.BASE_URL}documentos/RUT-Croma-Medical-IPS.pdf`} target="_blank" rel="noopener noreferrer">
+                RUT
+              </a>
+            </li>
+            {/* Estados financieros: habilitar este link cuando se cargue el PDF en
+                public/documentos/Estados-Financieros-Croma-Medical-IPS.pdf */}
           </ul>
         </div>
 

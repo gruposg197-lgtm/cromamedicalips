@@ -1,3 +1,7 @@
+/**
+ * @file Acordeón con el resumen de las políticas institucionales.
+ */
+
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './PoliticasAccordion.css'
@@ -32,8 +36,17 @@ const POLICIES = [
     title: 'Plan de Transparencia y Ética Empresarial (PTEE)',
     text: 'Actuamos bajo principios de integridad y transparencia, previniendo prácticas de corrupción, soborno, lavado de activos y financiación del terrorismo en nuestra relación con colaboradores, pacientes y proveedores.',
   },
+  {
+    title: 'Política de Tratamiento de Datos Personales',
+    text: 'Protegemos la información personal y de salud de nuestros pacientes, empresas aliadas y usuarios, en cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013.',
+    link: { to: '/tratamiento-de-datos', label: 'Leer política completa →' },
+  },
 ]
 
+/**
+ * Acordeón de políticas; solo un ítem abierto a la vez (por defecto, Seguridad del Paciente).
+ * @returns {JSX.Element}
+ */
 export default function PoliticasAccordion() {
   const [active, setActive] = useState(1)
 

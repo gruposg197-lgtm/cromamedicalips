@@ -1,4 +1,18 @@
 <?php
+/**
+ * Crea el administrador inicial del Portal (rol `admin`).
+ *
+ * Invocación: una sola vez por navegador con
+ * `GET seed-admin.php?key=SETUP_KEY&username=...&password=...` (`username` por defecto 'admin').
+ * Responde 403 si la clave no coincide y no hace nada si ya existe un administrador.
+ * Responde en texto plano.
+ *
+ * IMPORTANTE: BORRA este archivo del servidor inmediatamente después de usarlo. `SETUP_KEY`
+ * y la clave del administrador viajan en la URL (`$_GET`) y quedan registradas en texto plano
+ * en los logs de acceso del hosting: considéralas expuestas y cámbialas después.
+ *
+ * @package CromaMedical\Portal
+ */
 // Visítalo UNA SOLA VEZ para crear el administrador inicial:
 //   https://tu-dominio.com/api/portal/seed-admin.php?key=TU_SETUP_KEY&username=admin&password=TuClaveSegura
 // Después, BORRA este archivo del servidor.

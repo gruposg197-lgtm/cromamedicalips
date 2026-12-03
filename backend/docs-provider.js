@@ -1,3 +1,7 @@
+/**
+ * @file Proveedor de documentos del backend de prueba local. Según DOC_PROVIDER lee
+ * `mock-sgd/<cedula>/` ('mock', por defecto) o consulta SharePoint vía Microsoft Graph ('graph').
+ */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -207,6 +211,12 @@ async function listGraph(cedula, limit) {
   )
 }
 
+/**
+ * Lista los documentos más recientes de una cédula con el proveedor configurado.
+ * @param {string} cedula Número de cédula.
+ * @param {number} [limit=5] Máximo de documentos.
+ * @returns {Promise<object[]>} Documentos `{ id, name, modifiedAt, sizeKb, viewUrl?, downloadUrl?, medico? }`.
+ */
 export async function listLatestDocuments(cedula, limit = 5) {
   if (PROVIDER === 'graph') {
     return listGraph(cedula, limit)
@@ -214,6 +224,10 @@ export async function listLatestDocuments(cedula, limit = 5) {
   return listMock(cedula, limit)
 }
 
+/**
+ * Devuelve el proveedor activo.
+ * @returns {string} `'mock'` o `'graph'`.
+ */
 export function currentProvider() {
   return PROVIDER
 }
@@ -246,6 +260,13 @@ async function getGraphPreview(cedula, documentId) {
   return { kind: 'iframe', url: data.getUrl }
 }
 
+/**
+ * Devuelve la vista previa de un documento de la cédula.
+ * @param {string} cedula Número de cédula dueña del documento.
+ * @param {string} documentId Nombre de archivo (mock) o ID de driveItem (graph).
+ * @returns {Promise<{kind: 'text', content: string} | {kind: 'iframe', url: string}>}
+ * @throws {Error} Si el documento no existe, no pertenece a la cédula o falla Graph.
+ */
 export async function getDocumentPreview(cedula, documentId) {
   if (PROVIDER === 'graph') {
     return getGraphPreview(cedula, documentId)

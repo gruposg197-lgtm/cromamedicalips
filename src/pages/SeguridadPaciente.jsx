@@ -1,5 +1,10 @@
+/**
+ * @file Página de la Política de Seguridad del Paciente.
+ */
+
 import { Link } from 'react-router-dom'
 import { IconCheck, IconShield, IconUsers, IconProgress, IconPhone, IconMail } from '../components/icons'
+import { useMeta } from '../lib/useMeta'
 
 const OBJETIVOS = [
   { Icon: IconShield, title: 'Cultura de seguridad', text: 'Promovemos un entorno donde reportar y prevenir incidentes es parte de la atención diaria.' },
@@ -35,7 +40,17 @@ const DEBERES = [
   'Hacer uso responsable de los servicios de salud',
 ]
 
+/**
+ * Página de seguridad del paciente.
+ * @returns {JSX.Element}
+ */
 export default function SeguridadPaciente() {
+  useMeta({
+    title: 'Seguridad del paciente',
+    description:
+      'Política de seguridad del paciente de Croma Medical IPS: objetivos, prácticas seguras, derechos y deberes del paciente.',
+  })
+
   return (
     <>
       <section className="container page-hero page-intro" style={{ maxWidth: 760 }}>

@@ -1,3 +1,7 @@
+/**
+ * @file Carrusel infinito (CSS) con los logos de los aliados.
+ */
+
 import './AliadosCarousel.css'
 
 const ALIADOS = [
@@ -16,6 +20,10 @@ const ALIADOS = [
 // espacios en blanco antes de reiniciar el ciclo.
 const SET = Array(3).fill(ALIADOS).flat()
 
+/**
+ * Franja animada de logos; si una imagen falla se muestra el nombre del aliado.
+ * @returns {JSX.Element}
+ */
 export default function AliadosCarousel() {
   return (
     <section className="aliados-section" aria-label="Nuestros aliados">
@@ -24,7 +32,7 @@ export default function AliadosCarousel() {
           {[...SET, ...SET].map((aliado, i) => (
             <span className="aliado-item" key={`${aliado.file}-${i}`}>
               <img
-                src={`/aliados/${aliado.file}`}
+                src={`${import.meta.env.BASE_URL}aliados/${aliado.file}`}
                 alt={aliado.name}
                 loading="lazy"
                 onError={(e) => {

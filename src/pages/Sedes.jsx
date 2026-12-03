@@ -1,7 +1,21 @@
+/**
+ * @file Página de Sedes: dirección, horario y mapa.
+ */
+
 import { Link } from 'react-router-dom'
 import { IconMapPin, IconPhone, IconClock } from '../components/icons'
+import { useMeta } from '../lib/useMeta'
 
+/**
+ * Página de sedes.
+ * @returns {JSX.Element}
+ */
 export default function Sedes() {
+  useMeta({
+    title: 'Sedes',
+    description: 'Sede principal de Croma Medical IPS en Bogotá. Dirección, horario de atención y cómo llegar.',
+  })
+
   return (
     <>
       <section className="container page-hero" style={{ paddingBottom: 20 }}>
@@ -20,7 +34,7 @@ export default function Sedes() {
         </div>
       </section>
 
-      <section className="container" style={{ padding: '44px 40px 96px', maxWidth: 1120 }}>
+      <section className="container" style={{ paddingTop: 44, paddingBottom: 96, maxWidth: 1120 }}>
         <div className="location-card">
           <div className="location-map">
             <iframe

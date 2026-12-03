@@ -1,4 +1,14 @@
 <?php
+/**
+ * Plantilla de configuración del Portal.
+ *
+ * Copiar a `config.php` (gitignored) y completar con los valores reales. Lo incluyen
+ * `auth.php`, `db.php`, `docs-provider.php`, `seed-admin.php` y `migrate*.php`.
+ * Define constantes: credenciales MySQL (`DB_*`), `JWT_SECRET`, `SETUP_KEY`, `DOC_PROVIDER`
+ * (`'mock'` | `'graph'`) y la configuración de Microsoft Graph / SharePoint (`MS_*`).
+ *
+ * @package CromaMedical\Portal
+ */
 // Copia este archivo a config.php (en la misma carpeta) y completa los valores reales.
 // config.php NO debe subirse a git — ya está excluido en .gitignore.
 

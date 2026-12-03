@@ -1,4 +1,9 @@
+/**
+ * @file Página Nosotros: misión, valores y políticas institucionales.
+ */
+
 import PoliticasAccordion from '../components/PoliticasAccordion'
+import { useMeta } from '../lib/useMeta'
 
 const VALUES = [
   {
@@ -37,7 +42,17 @@ const MODEL = [
   { title: 'Farmacovigilancia', text: 'Manejo integral y seguimiento de medicamentos.' },
 ]
 
+/**
+ * Página institucional "Nosotros".
+ * @returns {JSX.Element}
+ */
 export default function Nosotros() {
+  useMeta({
+    title: 'Nosotros',
+    description:
+      'Conoce a Croma Medical IPS: misión, visión, valores y modelo de atención interdisciplinario centrado en el paciente.',
+  })
+
   return (
     <>
       <section className="container page-hero page-intro">

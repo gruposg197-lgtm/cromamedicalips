@@ -1,6 +1,12 @@
+/**
+ * @file Página PQRSF: información de tipos/tiempos de respuesta y formulario enviado con submitPqrsf.
+ */
+
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { IconCheck, IconMail, IconClock, IconShield, IconProgress, IconPhone } from '../components/icons'
 import { submitPqrsf } from '../lib/api'
+import { useMeta } from '../lib/useMeta'
 
 const TIPOS_SOLICITUD = ['Petición', 'Queja', 'Reclamo', 'Sugerencia', 'Felicitación', 'Consulta']
 
@@ -34,7 +40,16 @@ const REQUISITOS = [
   'Autorización de tratamiento de datos personales',
 ]
 
+/**
+ * Página PQRSF; el formulario pasa por estados idle → sending → sent/error.
+ * @returns {JSX.Element}
+ */
 export default function Pqrsf() {
+  useMeta({
+    title: 'PQRSF',
+    description: 'Radica tus peticiones, quejas, reclamos, sugerencias y felicitaciones (PQRSF) con Croma Medical IPS.',
+  })
+
   const [status, setStatus] = useState('idle')
 
   async function handleSubmit(e) {
@@ -184,6 +199,16 @@ export default function Pqrsf() {
                 <label htmlFor="pq-message">Mensaje</label>
                 <textarea id="pq-message" name="message" placeholder="Cuéntanos los detalles de tu solicitud" rows={3} required />
               </div>
+            </div>
+            <div className="form-consent">
+              <input id="pq-consent" name="consent" type="checkbox" required />
+              <label htmlFor="pq-consent">
+                He leído y acepto la{' '}
+                <Link to="/tratamiento-de-datos" target="_blank" rel="noopener noreferrer">
+                  Política de Tratamiento de Datos Personales
+                </Link>{' '}
+                de Croma Medical.
+              </label>
             </div>
             <button type="submit" className="form-submit" disabled={status === 'sending'}>
               {status === 'sending' ? 'Enviando…' : 'Enviar a calidad'}

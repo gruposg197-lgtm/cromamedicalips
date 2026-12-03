@@ -1,6 +1,12 @@
+/**
+ * @file Página de Contacto: líneas de atención y formulario enviado con submitContacto.
+ */
+
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { IconPhone, IconMail, IconClock, IconMapPin } from '../components/icons'
 import { submitContacto } from '../lib/api'
+import { useMeta } from '../lib/useMeta'
 
 const LINES = [
   { label: 'Comercial', phone: '+57 310 589 5425', email: 'comercial@cromamedical.com' },
@@ -17,7 +23,16 @@ const PROGRAMS = [
   'Otro',
 ]
 
+/**
+ * Página de contacto; el formulario pasa por estados idle → sending → sent/error.
+ * @returns {JSX.Element}
+ */
 export default function Contacto() {
+  useMeta({
+    title: 'Contacto',
+    description: 'Agenda una cita o solicita información sobre nuestros programas de salud. Te respondemos lo antes posible.',
+  })
+
   const [status, setStatus] = useState('idle')
 
   async function handleSubmit(e) {
@@ -122,6 +137,22 @@ export default function Contacto() {
               <label htmlFor="message">Mensaje</label>
               <textarea id="message" name="message" placeholder="Cuéntanos cómo podemos ayudarte" rows={3} required />
             </div>
+          </div>
+          <div className="form-consent">
+            <input id="consent" name="consent" type="checkbox" required />
+            <label htmlFor="consent">
+              He leído y acepto la{' '}
+              <Link to="/tratamiento-de-datos" target="_blank" rel="noopener noreferrer">
+                Política de Tratamiento de Datos Personales
+              </Link>{' '}
+              de Croma Medical.
+            </label>
+          </div>
+          <div className="form-consent">
+            <input id="marketing-consent" name="marketingConsent" type="checkbox" />
+            <label htmlFor="marketing-consent">
+              Autorizo que me contacten con información sobre servicios y programas de Croma Medical (opcional).
+            </label>
           </div>
           <button type="submit" className="form-submit" disabled={status === 'sending'}>
             {status === 'sending' ? 'Enviando…' : 'Enviar solicitud'}

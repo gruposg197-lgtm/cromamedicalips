@@ -1,3 +1,8 @@
+/**
+ * @file Base de datos SQLite (`node:sqlite`) del Portal en el backend de prueba local.
+ * Al importarse crea las tablas si no existen y, si no hay administrador, crea uno con
+ * ADMIN_DEFAULT_USER / ADMIN_DEFAULT_PASSWORD (o valores por defecto) y lo muestra en consola.
+ */
 import { DatabaseSync } from 'node:sqlite'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,7 +11,8 @@ import { hashPassword } from './auth.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DB_PATH = path.join(__dirname, 'data.sqlite')
 
-export const db = new DatabaseSync(DB_PATH)
+/** Conexión SQLite compartida (archivo `data.sqlite` junto a este módulo). */
+export const db =new DatabaseSync(DB_PATH)
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -27,6 +33,12 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 `)
+
+// Migración: columna para forzar el cambio de clave en el próximo ingreso.
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name)
+if (!userColumns.includes('must_change_password')) {
+  db.exec('ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0')
+}
 
 const ADMIN_USER = process.env.ADMIN_DEFAULT_USER || 'admin'
 const ADMIN_PASSWORD = process.env.ADMIN_DEFAULT_PASSWORD || 'CromaAdmin2026!'

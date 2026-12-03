@@ -1,8 +1,16 @@
+/**
+ * @file Botón flotante que abre un chat de WhatsApp con mensaje predefinido.
+ */
+
 import './WhatsAppButton.css'
 
-const PHONE = '573102849173'
+const PHONE = '573105895425'
 const MESSAGE = 'Hola, quiero información sobre Croma Medical.'
 
+/**
+ * Botón flotante de WhatsApp (wa.me).
+ * @returns {JSX.Element}
+ */
 export default function WhatsAppButton() {
   return (
     <a

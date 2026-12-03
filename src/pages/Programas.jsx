@@ -1,5 +1,12 @@
-import { Link } from 'react-router-dom'
+/**
+ * @file Página de Programas y servicios.
+ */
+
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { IconCheck } from '../components/icons'
+import { useMeta } from '../lib/useMeta'
+import DemoHeroCarousel from './DemoHeroCarousel'
 
 const QUICK_LIST = [
   'Medicina general',
@@ -34,9 +41,29 @@ const TAGS = [
   'Esclerosis Múltiple',
 ]
 
+/**
+ * Página de programas; si la URL trae un hash (#slug) desplaza hasta esa sección.
+ * @returns {JSX.Element}
+ */
 export default function Programas() {
+  useMeta({
+    title: 'Programas y servicios',
+    description:
+      'Conoce nuestros programas: salud ocupacional, SST, promoción y prevención, rehabilitación, home care, medicina especializada y enfermedades huérfanas.',
+  })
+
+  const location = useLocation()
+
+  useEffect(() => {
+    if (!location.hash) return
+    const el = document.getElementById(location.hash.slice(1))
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [location.hash])
+
   return (
     <>
+      <DemoHeroCarousel />
+
       <section className="container page-hero page-intro" style={{ maxWidth: 760 }}>
         <span className="eyebrow">Programas</span>
         <h1>Nuestros servicios</h1>
@@ -57,13 +84,14 @@ export default function Programas() {
         </div>
       </section>
 
-      <section className="container" style={{ padding: '60px 40px 96px', display: 'flex', flexDirection: 'column', gap: 40, maxWidth: 1120 }}>
+      <section className="container" style={{ paddingTop: 60, paddingBottom: 96, display: 'flex', flexDirection: 'column', gap: 40, maxWidth: 1120 }}>
         <ProgramDetail
+          id="salud-ocupacional"
           tag="Prevención y trabajo"
-          title="Salud Preventiva y Medicina Ocupacional"
+          title="Salud Ocupacional"
           text="Evaluaciones y exámenes médicos ocupacionales con énfasis en la salud y seguridad del trabajador."
           image="https://images.unsplash.com/photo-1666887360680-9dc27a1d2753?auto=format&fit=crop&w=900&q=80"
-          alt="Salud Preventiva y Medicina Ocupacional"
+          alt="Salud Ocupacional"
           items={[
             'Evaluaciones ocupacionales: ingreso, periódico, egreso y reintegro',
             'Exámenes en alturas, espacios confinados y manipulación de alimentos',
@@ -71,12 +99,45 @@ export default function Programas() {
             'Bioanalítica básica y especializada',
             'Psicología ocupacional y baterías psicológicas',
             'Psicosensométricos, test de fobias y test para espacios confinados',
-            'Diseño, interventoría y auditoría de Sistemas de Gestión de Seguridad y Salud en el Trabajo (SG-SST)',
-            'Asesoría ambiental, mediciones y saneamiento ambiental',
           ]}
         />
 
         <ProgramDetail
+          id="promocion-prevencion"
+          reverse
+          tag="Bienestar"
+          title="Promoción y Prevención"
+          text="Programas de promoción de la salud y prevención de la enfermedad para mantener el bienestar a lo largo del tiempo."
+          image="https://images.unsplash.com/photo-1612277795009-f95f2e8c4a02?auto=format&fit=crop&w=900&q=80"
+          alt="Promoción y Prevención"
+          items={[
+            'Programas de promoción de la salud y hábitos de vida saludable',
+            'Vacunación',
+            'Nutrición y dietética',
+            'Chequeos y tamizajes preventivos',
+            'Educación en salud y prevención de enfermedades',
+            'Campañas de promoción y prevención para empresas',
+          ]}
+        />
+
+        <ProgramDetail
+          id="sst"
+          tag="Gestión de riesgos"
+          title="Seguridad y Salud en el Trabajo (SST)"
+          text="Diseño, ejecución y auditoría de los sistemas de gestión que protegen la seguridad y salud de los trabajadores."
+          image="https://images.unsplash.com/photo-1759922378222-47ad736a174d?auto=format&fit=crop&w=900&q=80"
+          alt="Seguridad y Salud en el Trabajo"
+          items={[
+            'Diseño, evaluación y ejecución de programas de SG-SST',
+            'Interventorías y auditorías de Sistemas de Seguridad y Salud en el Trabajo',
+            'Asesoría ambiental, mediciones y saneamiento ambiental',
+            'Investigación de accidentes de trabajo y control de accidentalidad',
+            'Asesoría y apoyo en la implementación de Sistemas Integrales de Gestión',
+          ]}
+        />
+
+        <ProgramDetail
+          id="rehabilitacion-medicina-laboral"
           reverse
           tag="Recuperación"
           title="Rehabilitación y Medicina Laboral"
@@ -92,6 +153,7 @@ export default function Programas() {
         />
 
         <ProgramDetail
+          id="asistencia-acompanamiento"
           tag="En casa"
           title="Asistencia y Acompañamiento"
           text="Home Care especializado: atención en casa y a distancia para un cuidado continuo, cómodo y cercano."
@@ -105,6 +167,7 @@ export default function Programas() {
         />
 
         <ProgramDetail
+          id="medicina-especializada"
           reverse
           tag="Especializada"
           title="Medicina y Servicios Especializados"
@@ -174,7 +237,20 @@ export default function Programas() {
   )
 }
 
-function ProgramDetail({ tag, title, text, image, alt, items, reverse }) {
+/**
+ * Bloque de detalle de un programa (texto + imagen).
+ * @param {Object} props
+ * @param {string} props.id - Id del ancla (coincide con el hash de la URL).
+ * @param {string} props.tag - Etiqueta corta sobre el título.
+ * @param {string} props.title
+ * @param {string} props.text
+ * @param {string} props.image - URL de la imagen.
+ * @param {string} props.alt - Texto alternativo de la imagen.
+ * @param {string[]} props.items - Lista de servicios incluidos.
+ * @param {boolean} [props.reverse] - Invierte el orden texto/imagen.
+ * @returns {JSX.Element}
+ */
+function ProgramDetail({ id, tag, title, text, image, alt, items, reverse }) {
   const body = (
     <div className="program-detail-body">
       <div className="tag">{tag}</div>
@@ -198,7 +274,7 @@ function ProgramDetail({ tag, title, text, image, alt, items, reverse }) {
   )
 
   return (
-    <div className={`program-detail ${reverse ? 'is-reverse' : ''}`}>
+    <div id={id} className={`program-detail ${reverse ? 'is-reverse' : ''}`} style={{ scrollMarginTop: 96 }}>
       {reverse ? (
         <>
           {body}
