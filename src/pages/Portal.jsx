@@ -108,10 +108,10 @@ export default function Portal() {
     return <ChangePassword session={session} onChanged={handleLogin} onLogout={handleLogout} />
   }
 
-  if (session.role === 'admin') return <AdminDashboard session={session} onLogout={handleLogout} />
-  if (session.role === 'staff') return <StaffDashboard session={session} onLogout={handleLogout} />
-  if (session.role === 'company') return <CompanyDashboard session={session} onLogout={handleLogout} />
-  return <PatientDashboard session={session} onLogout={handleLogout} />
+  if (session.role === 'admin') return <AdminDashboard session={session} onLogout={handleLogout} onSessionChange={handleLogin} />
+  if (session.role === 'staff') return <StaffDashboard session={session} onLogout={handleLogout} onSessionChange={handleLogin} />
+  if (session.role === 'company') return <CompanyDashboard session={session} onLogout={handleLogout} onSessionChange={handleLogin} />
+  return <PatientDashboard session={session} onLogout={handleLogout} onSessionChange={handleLogin} />
 }
 
 /**
@@ -561,7 +561,8 @@ function PreviewModal({ state, onClose }) {
  * @param {() => void} props.onLogout
  * @returns {JSX.Element}
  */
-function DashboardHeader({ label, name, avatar, onLogout }) {
+function DashboardHeader({ label, name, avatar, onLogout, session, onSessionChange }) {
+  const [changingPassword, setChangingPassword] = useState(false)
   return (
     <div className="welcome-bar">
       <div className="welcome-identity">
@@ -576,9 +577,117 @@ function DashboardHeader({ label, name, avatar, onLogout }) {
           <IconCloud />
           <span>Documentos sincronizados</span>
         </div>
+        <button type="button" className="logout-btn" onClick={() => setChangingPassword(true)}>
+          <IconKey size={15} /> Cambiar clave
+        </button>
         <button type="button" className="logout-btn" onClick={onLogout}>
           Cerrar sesión
         </button>
+      </div>
+      {changingPassword && (
+        <ChangeOwnPasswordModal
+          session={session}
+          onClose={() => setChangingPassword(false)}
+          onChanged={onSessionChange}
+        />
+      )}
+    </div>
+  )
+}
+
+/**
+ * Modal para que el usuario conectado cambie su propia clave (POST /me/password).
+ * Al guardar, reemplaza la sesión por la nueva (token renovado).
+ * @param {Object} props
+ * @param {{token: string}} props.session
+ * @param {() => void} props.onClose
+ * @param {(session: Object) => void} props.onChanged - Recibe la sesión nueva.
+ * @returns {JSX.Element}
+ */
+function ChangeOwnPasswordModal({ session, onClose, onChanged }) {
+  useEscapeToClose(onClose)
+  const [current, setCurrent] = useState('')
+  const [next, setNext] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [status, setStatus] = useState('idle')
+  const [error, setError] = useState('')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    if (next.length < 8) return setError('La nueva clave debe tener al menos 8 caracteres.')
+    if (next !== confirm) return setError('La confirmación no coincide con la nueva clave.')
+    if (next === current) return setError('La nueva clave debe ser distinta de la actual.')
+    setStatus('sending')
+    try {
+      const data = await portalChangePassword(session.token, current, next)
+      onChanged({ ...session, ...data })
+      setStatus('sent')
+    } catch (err) {
+      setStatus('idle')
+      setError(err.message)
+    }
+  }
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-dialog-head">
+          <h3>Cambiar clave</h3>
+          <button type="button" onClick={onClose} aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        {status === 'sent' ? (
+          <div className="alert-success" style={{ fontSize: 13.5, color: '#1e7a4d' }}>
+            Tu clave se cambió correctamente.
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div className="form-field">
+              <label htmlFor="own-current-password">Clave actual</label>
+              <input
+                id="own-current-password"
+                type="password"
+                autoComplete="current-password"
+                value={current}
+                onChange={(e) => setCurrent(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-field" style={{ marginTop: 16 }}>
+              <label htmlFor="own-new-password">Nueva clave</label>
+              <input
+                id="own-new-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                placeholder="Mínimo 8 caracteres"
+                value={next}
+                onChange={(e) => setNext(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-field" style={{ marginTop: 16 }}>
+              <label htmlFor="own-confirm-password">Confirma la nueva clave</label>
+              <input
+                id="own-confirm-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" className="form-submit" style={{ marginTop: 18 }} disabled={status === 'sending'}>
+              {status === 'sending' ? 'Guardando…' : 'Guardar nueva clave'}
+            </button>
+            {error && (
+              <div role="alert" style={{ marginTop: 14, fontSize: 13, color: '#b42318' }}>{error}</div>
+            )}
+          </form>
+        )}
       </div>
     </div>
   )
@@ -591,7 +700,7 @@ function DashboardHeader({ label, name, avatar, onLogout }) {
  * @param {() => void} props.onLogout
  * @returns {JSX.Element}
  */
-function PatientDashboard({ session, onLogout }) {
+function PatientDashboard({ session, onLogout, onSessionChange }) {
   const [documents, setDocuments] = useState(null)
   const [error, setError] = useState('')
   const [preview, setPreview] = useState(null)
@@ -622,7 +731,7 @@ function PatientDashboard({ session, onLogout }) {
 
   return (
     <div className="container dashboard-wrap">
-      <DashboardHeader label="Bienvenido(a)" name={session.name} avatar={initials} onLogout={onLogout} />
+      <DashboardHeader label="Bienvenido(a)" name={session.name} avatar={initials} onLogout={onLogout} session={session} onSessionChange={onSessionChange} />
 
       <div className="panel-card" style={{ marginTop: 24 }}>
         <div className="panel-head">
@@ -654,7 +763,7 @@ function PatientDashboard({ session, onLogout }) {
  * @param {() => void} props.onLogout
  * @returns {JSX.Element}
  */
-function CompanyDashboard({ session, onLogout }) {
+function CompanyDashboard({ session, onLogout, onSessionChange }) {
   const [employees, setEmployees] = useState(null)
   const [error, setError] = useState('')
   const [preview, setPreview] = useState(null)
@@ -677,7 +786,7 @@ function CompanyDashboard({ session, onLogout }) {
 
   return (
     <div className="container dashboard-wrap">
-      <DashboardHeader label="Empresa" name={session.name} avatar={<IconUsers size={18} color="#fff" />} onLogout={onLogout} />
+      <DashboardHeader label="Empresa" name={session.name} avatar={<IconUsers size={18} color="#fff" />} onLogout={onLogout} session={session} onSessionChange={onSessionChange} />
 
       {error && <div style={{ color: '#b42318', fontSize: 13.5, marginTop: 20 }}>{error}</div>}
       {employees === null && !error && (
@@ -806,7 +915,7 @@ function UsersList({ users, error, onEdit, onDelete, onReset }) {
  * @param {() => void} props.onLogout
  * @returns {JSX.Element}
  */
-function StaffDashboard({ session, onLogout }) {
+function StaffDashboard({ session, onLogout, onSessionChange }) {
   const [users, setUsers] = useState(null)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
@@ -824,7 +933,7 @@ function StaffDashboard({ session, onLogout }) {
 
   return (
     <div className="container dashboard-wrap">
-      <DashboardHeader label="Gestión de usuarios" name={session.name} avatar="GE" onLogout={onLogout} />
+      <DashboardHeader label="Gestión de usuarios" name={session.name} avatar="GE" onLogout={onLogout} session={session} onSessionChange={onSessionChange} />
 
       <div className="panel-card" style={{ marginTop: 24 }}>
         <div className="panel-head">
@@ -861,7 +970,7 @@ function StaffDashboard({ session, onLogout }) {
  * @param {() => void} props.onLogout
  * @returns {JSX.Element}
  */
-function AdminDashboard({ session, onLogout }) {
+function AdminDashboard({ session, onLogout, onSessionChange }) {
   const [users, setUsers] = useState(null)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
@@ -890,7 +999,7 @@ function AdminDashboard({ session, onLogout }) {
 
   return (
     <div className="container dashboard-wrap">
-      <DashboardHeader label="Administrador" name={session.name} avatar="AD" onLogout={onLogout} />
+      <DashboardHeader label="Administrador" name={session.name} avatar="AD" onLogout={onLogout} session={session} onSessionChange={onSessionChange} />
 
       <div className="panel-card" style={{ marginTop: 24 }}>
         <div className="panel-head">
