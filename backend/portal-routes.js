@@ -147,8 +147,8 @@ export function registerPortalRoutes(app) {
   app.post('/api/portal/admin/users/:id/reset-password', requireAuth(['admin']), (req, res) => {
     const id = Number(req.params.id)
     const { password } = req.body || {}
-    if (!password || password.length < 6) {
-      return res.status(400).json({ error: 'La clave debe tener al menos 6 caracteres' })
+    if (!password || password.length < 8) {
+      return res.status(400).json({ error: 'La clave debe tener al menos 8 caracteres' })
     }
     const user = db.prepare("SELECT id FROM users WHERE id = ? AND role != 'admin'").get(id)
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })

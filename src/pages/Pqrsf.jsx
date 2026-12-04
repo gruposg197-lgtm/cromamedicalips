@@ -168,6 +168,11 @@ export default function Pqrsf() {
         <div className="contact-form-card" style={{ marginTop: 36 }}>
           <h2>Formulario de PQRSF</h2>
           <form onSubmit={handleSubmit} noValidate>
+            {/* Campo trampa anti-bots: invisible para personas; si llega lleno, el servidor lo descarta. */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+              <label htmlFor="website">No llenar</label>
+              <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
             <div className="form-grid-2">
               <div className="form-field">
                 <label htmlFor="pq-name">Nombre</label>

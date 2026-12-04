@@ -43,6 +43,11 @@ function handleForm(formKey) {
     const form = FORMS[formKey]
     const data = req.body || {}
 
+    // Honeypot anti-bots (igual que en producción): si el campo trampa viene lleno, se descarta.
+    if (data.website) {
+      return res.json({ ok: true })
+    }
+
     const missing = form.required.filter((field) => !data[field])
     if (missing.length) {
       return res.status(400).json({ error: `Faltan campos: ${missing.join(', ')}` })
@@ -52,7 +57,10 @@ function handleForm(formKey) {
     }
 
     const subject = `[Croma Medical] Nueva solicitud de ${form.label}`
-    const lines = Object.entries(data).map(([key, value]) => `${key}: ${value}`)
+    const allowed = [...form.required, 'consent', 'marketingConsent']
+    const lines = allowed
+      .filter((key) => data[key] !== undefined)
+      .map((key) => `${key}: ${String(data[key]).replace(/[\r\n]/g, ' ')}`)
     lines.push('---')
     lines.push(`Consentimiento aceptado el: ${new Date().toISOString()} (hora del servidor)`)
     lines.push(`IP del remitente: ${req.ip || 'desconocida'}`)

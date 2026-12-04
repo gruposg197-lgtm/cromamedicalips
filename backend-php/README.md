@@ -11,8 +11,9 @@ todo hosting compartido — no requiere librerías externas ni credenciales SMTP
 2. Verifica que la ruta final quede accesible como:
    - `https://cromamedical.com/api/contacto.php`
    - `https://cromamedical.com/api/pqrsf.php`
-3. En `mailer.php`, cambia `Access-Control-Allow-Origin: *` por el dominio real del sitio
-   (ej. `https://cromamedical.com`) para restringir quién puede llamar al endpoint.
+3. `mailer.php` ya restringe `Access-Control-Allow-Origin` a una lista blanca de dominios
+   reales (`https://cromamedical.com` / `www`). Si cambias de dominio, edítala en
+   `handle_form_submission()`; nunca uses `*`.
 4. En el proyecto del frontend, define las variables de entorno antes de compilar
    (`.env.production` en la raíz del proyecto React):
    ```

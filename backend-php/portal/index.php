@@ -18,6 +18,7 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/docs-provider.php';
+require_once __DIR__ . '/ratelimit.php';
 
 $requestPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $portalPos = strpos($requestPath, '/portal');
@@ -33,6 +34,10 @@ $method = $_SERVER['REQUEST_METHOD'];
  */
 // POST /login
 if ($method === 'POST' && $path === '/login') {
+    // Freno de fuerza bruta: máx. 10 intentos por IP cada 10 minutos.
+    if (rate_limit_blocked('login:' . client_ip(), 10, 600)) {
+        respond(['error' => 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'], 429);
+    }
     $body = read_json_body();
     $username = $body['username'] ?? '';
     $password = $body['password'] ?? '';
@@ -277,8 +282,8 @@ if ($method === 'POST' && preg_match('#^/admin/users/(\d+)/reset-password$#', $p
     $id = (int) $m[1];
     $body = read_json_body();
     $password = $body['password'] ?? '';
-    if (!$password || strlen($password) < 6) {
-        respond(['error' => 'La clave debe tener al menos 6 caracteres'], 400);
+    if (!$password || strlen($password) < 8) {
+        respond(['error' => 'La clave debe tener al menos 8 caracteres'], 400);
     }
     $db = get_db();
     $stmt = $db->prepare("SELECT id FROM users WHERE id = ? AND role != 'admin'");
@@ -353,7 +358,8 @@ if ($method === 'POST' && $path === '/patient/documents/preview') {
     try {
         respond(get_document_preview($row['cedula'], $documentId));
     } catch (Exception $e) {
-        respond(['error' => $e->getMessage() ?: 'No se pudo generar la vista previa'], 500);
+        error_log('Preview paciente falló: ' . $e->getMessage());
+        respond(['error' => 'No se pudo generar la vista previa'], 500);
     }
 }
 
@@ -377,7 +383,8 @@ if ($method === 'POST' && $path === '/company/documents/preview') {
     try {
         respond(get_document_preview($cedula, $documentId));
     } catch (Exception $e) {
-        respond(['error' => $e->getMessage() ?: 'No se pudo generar la vista previa'], 500);
+        error_log('Preview empresa falló: ' . $e->getMessage());
+        respond(['error' => 'No se pudo generar la vista previa'], 500);
     }
 }
 

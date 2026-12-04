@@ -1,4 +1,22 @@
+Options -Indexes
+
 RewriteEngine On
+
+# Bloqueo por HTTP de los archivos internos (LiteSpeed respeta [F], no siempre "Require all denied").
+# Solo index.php debe ser accesible; el resto los incluye index.php por sistema de archivos.
+RewriteRule \.(sql|sample\.php|md|sqlite|env|ini|log|sh|json|lock|bak|old)$ - [F]
+RewriteRule ^(config|auth|db|bootstrap|docs-provider|ratelimit|seed-admin|migrate[^/]*)\.php$ - [F]
+RewriteRule (^|/)\. - [F]
+
+# Defensa adicional para servidores Apache clásicos.
+<FilesMatch "\.(sql|sample\.php|md|sqlite|env|ini|log|sh|json|lock|bak|old)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(config\.php|config\.sample\.php|auth\.php|db\.php|bootstrap\.php|docs-provider\.php|ratelimit\.php|seed-admin\.php|migrate.*\.php)$">
+    Require all denied
+</FilesMatch>
+
+# Enrutador: todo lo que no sea un archivo/carpeta real va a index.php.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]

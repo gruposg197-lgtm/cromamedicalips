@@ -20,6 +20,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+// Se niega a arrancar si el secreto de firma de los tokens no se configuró de verdad:
+// con el valor de ejemplo cualquiera podría falsificar un token de administrador.
+require_once __DIR__ . '/config.php';
+if (!defined('JWT_SECRET') || JWT_SECRET === '' || JWT_SECRET === 'cambia-esto-por-una-cadena-larga-y-aleatoria') {
+    error_log('Portal mal configurado: JWT_SECRET ausente o con el valor de ejemplo.');
+    http_response_code(500);
+    echo json_encode(['error' => 'Servicio no disponible temporalmente']);
+    exit;
+}
+
 /**
  * Lee y decodifica el cuerpo JSON de la petición.
  *

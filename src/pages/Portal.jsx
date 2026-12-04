@@ -28,6 +28,22 @@ import {
 const SESSION_KEY = 'croma_portal_session'
 
 /**
+ * Devuelve la URL solo si su esquema es http/https; en cualquier otro caso (javascript:,
+ * data:, etc.) devuelve null. Evita ejecución de script vía src de iframe o href.
+ * @param {string} [url]
+ * @returns {string|null}
+ */
+function safeHttpUrl(url) {
+  if (typeof url !== 'string') return null
+  try {
+    const parsed = new URL(url, window.location.origin)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? url : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Lee la sesión guardada en localStorage.
  * @returns {{token: string, role: string, name: string}|null} `null` si no hay sesión o el almacenamiento falla.
  */
@@ -481,10 +497,10 @@ function DocumentList({ documents, error, emptyText, onPreview, patientName }) {
                       <IconEye size={18} />
                     </button>
                   )}
-                  {d.downloadUrl || d.viewUrl ? (
+                  {safeHttpUrl(d.downloadUrl || d.viewUrl) ? (
                     <a
                       className="doc-download"
-                      href={d.downloadUrl || d.viewUrl}
+                      href={safeHttpUrl(d.downloadUrl || d.viewUrl)}
                       title={d.downloadUrl ? 'Descargar' : 'Ver documento'}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -544,7 +560,7 @@ function PreviewModal({ state, onClose }) {
         <div className="preview-dialog-body">
           {state.loading && <div className="preview-loading">Cargando vista previa…</div>}
           {state.error && <div className="preview-error">{state.error}</div>}
-          {state.kind === 'iframe' && state.url && <iframe src={state.url} title={state.name} />}
+          {state.kind === 'iframe' && safeHttpUrl(state.url) && <iframe src={safeHttpUrl(state.url)} title={state.name} />}
           {state.kind === 'text' && <pre className="preview-text">{state.content}</pre>}
         </div>
       </div>

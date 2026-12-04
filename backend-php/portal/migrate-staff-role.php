@@ -19,7 +19,7 @@ require_once __DIR__ . '/db.php';
 
 header('Content-Type: text/plain; charset=utf-8');
 
-if (!defined('SETUP_KEY') || !isset($_GET['key']) || $_GET['key'] !== SETUP_KEY) {
+if (!defined('SETUP_KEY') || !isset($_GET['key']) || !hash_equals(SETUP_KEY, $_GET['key'])) {
     http_response_code(403);
     echo "Acceso denegado.";
     exit;

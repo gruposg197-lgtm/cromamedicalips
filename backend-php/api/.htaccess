@@ -1,0 +1,12 @@
+Options -Indexes
+
+RewriteEngine On
+
+# Bloquea documentación, fuentes de solo-inclusión y dotfiles por HTTP.
+# contacto.php y pqrsf.php siguen accesibles (son los endpoints).
+RewriteRule \.(md|sample\.php|sql|env|ini|log|sh|json|lock|bak|old)$ - [F]
+RewriteRule (^|/)\. - [F]
+
+<FilesMatch "\.(md|sample\.php|sql|env|ini|log|sh|json|lock|bak|old)$">
+    Require all denied
+</FilesMatch>
